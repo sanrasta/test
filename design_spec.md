@@ -1,326 +1,378 @@
-# Mr. Coach Fitness Dashboard - Design Specification
+# Mr. Coach - Fitness Dashboard Design Specification
 
-## Project Overview
+## 1. Project Overview
 
-Mr. Coach is a comprehensive fitness tracking dashboard that empowers users to monitor their workout progress, nutrition, and overall fitness journey. The application provides an intuitive interface for logging exercises, tracking body metrics, and visualizing progress over time.
+Mr. Coach is a modern, responsive fitness dashboard application designed to help users track their workouts, monitor progress, and achieve their fitness goals. The application provides an intuitive interface for logging exercises, viewing statistics, and managing fitness routines.
 
-## Target Audience
+## 2. Architecture
 
-- Fitness enthusiasts
-- Personal trainers and their clients
-- Individuals starting their fitness journey
-- Athletes tracking performance metrics
+### 2.1 Technology Stack
+- **Frontend Framework**: React 18+ with TypeScript
+- **Build Tool**: Vite
+- **Styling**: Tailwind CSS
+- **State Management**: React Context API / Zustand
+- **Data Visualization**: Recharts / Chart.js
+- **Icons**: Lucide React / Heroicons
+- **Routing**: React Router v6
+- **Form Handling**: React Hook Form
+- **Date Management**: date-fns
 
-## Core Features
+### 2.2 Project Structure
 
-### 1. Dashboard Overview
-- Quick stats summary (workouts completed, calories burned, current streak)
-- Recent activity feed
-- Progress charts and graphs
-- Motivational quotes and tips
+mr-coach/
+├── public/
+│   └── assets/
+├── src/
+│   ├── components/
+│   │   ├── common/
+│   │   ├── dashboard/
+│   │   ├── workouts/
+│   │   ├── progress/
+│   │   └── layout/
+│   ├── pages/
+│   ├── hooks/
+│   ├── context/
+│   ├── utils/
+│   ├── types/
+│   ├── styles/
+│   ├── App.tsx
+│   └── main.tsx
+├── package.json
+└── vite.config.ts
 
-### 2. Workout Tracking
-- Log individual exercises with sets, reps, and weight
-- Pre-built workout templates
-- Custom workout creation
-- Exercise library with instructions and videos
-- Rest timer between sets
-- Workout history and calendar view
 
-### 3. Progress Tracking
-- Body measurements (weight, body fat %, measurements)
-- Progress photos with timeline
-- Strength progression graphs
-- Personal records (PRs) tracking
-- Goal setting and achievement tracking
+### 2.3 Component Architecture
+- **Atomic Design Pattern**: Components organized from atoms to organisms
+- **Composition over Inheritance**: Reusable, composable components
+- **Container/Presentational Pattern**: Separation of logic and UI
 
-### 4. Nutrition Logging
-- Daily calorie and macro tracking
-- Meal logging with food database
-- Water intake tracking
-- Nutrition goals and recommendations
+## 3. Color Scheme
 
-### 5. Analytics & Reports
-- Weekly/monthly workout summaries
-- Exercise volume trends
-- Body composition changes
-- Workout frequency analysis
-- Exportable reports (PDF/CSV)
+### 3.1 Primary Colors
+- **Primary**: `#3B82F6` (Blue-500) - Main brand color for CTAs and highlights
+- **Primary Dark**: `#1E40AF` (Blue-800) - Hover states and emphasis
+- **Primary Light**: `#DBEAFE` (Blue-100) - Backgrounds and subtle accents
 
-### 6. User Profile & Settings
-- Personal information management
-- Fitness goals configuration
-- Preferences and notifications
-- Data export and backup
+### 3.2 Secondary Colors
+- **Secondary**: `#8B5CF6` (Violet-500) - Secondary actions and variety
+- **Accent**: `#10B981` (Emerald-500) - Success states and positive metrics
+- **Warning**: `#F59E0B` (Amber-500) - Warnings and caution indicators
+- **Danger**: `#EF4444` (Red-500) - Errors and delete actions
 
-## Technical Architecture
+### 3.3 Neutral Colors
+- **Background**: `#F9FAFB` (Gray-50) - Main background
+- **Surface**: `#FFFFFF` - Card and component backgrounds
+- **Border**: `#E5E7EB` (Gray-200) - Borders and dividers
+- **Text Primary**: `#111827` (Gray-900) - Main text
+- **Text Secondary**: `#6B7280` (Gray-500) - Secondary text
+- **Text Muted**: `#9CA3AF` (Gray-400) - Disabled and placeholder text
 
-### Frontend
-- **Framework**: React.js with TypeScript
-- **State Management**: Redux or Context API
-- **Routing**: React Router
-- **UI Components**: Custom components with shadcn/ui or Material-UI
-- **Charts**: Chart.js or Recharts
-- **Forms**: React Hook Form with Zod validation
+### 3.4 Dark Mode (Optional Phase 2)
+- **Background**: `#0F172A` (Slate-900)
+- **Surface**: `#1E293B` (Slate-800)
+- **Border**: `#334155` (Slate-700)
+- **Text Primary**: `#F1F5F9` (Slate-100)
+- **Text Secondary**: `#94A3B8` (Slate-400)
 
-### Backend
-- **Runtime**: Node.js with Express.js
-- **Database**: PostgreSQL or MongoDB
-- **Authentication**: JWT with refresh tokens
-- **API**: RESTful API or GraphQL
-- **File Storage**: AWS S3 or local storage for progress photos
+## 4. Core Features
 
-### Deployment
-- **Frontend Hosting**: Vercel, Netlify, or AWS Amplify
-- **Backend Hosting**: AWS EC2, Heroku, or DigitalOcean
-- **Database**: Managed database service (AWS RDS, MongoDB Atlas)
-- **CI/CD**: GitHub Actions or GitLab CI
+### 4.1 Dashboard
+- **Overview Statistics**: Total workouts, active days, calories burned
+- **Weekly Activity Chart**: Visual representation of workout frequency
+- **Recent Workouts**: List of last 5 workouts with quick actions
+- **Goal Progress**: Progress bars for monthly/weekly goals
+- **Quick Actions**: Buttons for "Start Workout", "Log Exercise", "View Progress"
 
-## Color Scheme
+### 4.2 Workout Logging
+- **Exercise Library**: Searchable database of exercises by category
+- **Custom Exercise Creation**: Add custom exercises with details
+- **Workout Templates**: Pre-defined workout routines
+- **Real-time Timer**: Rest timer and workout duration tracker
+- **Set Tracking**: Log sets, reps, weight, and notes
+- **Exercise History**: View past performance for each exercise
 
-### Primary Colors
-- **Primary Blue**: `#2563eb` - Main brand color for buttons, links, and accents
-- **Dark Blue**: `#1e40af` - Hover states and emphasis
-- **Light Blue**: `#60a5fa` - Backgrounds and subtle highlights
+### 4.3 Progress Tracking
+- **Weight Progress Chart**: Line graph showing weight over time
+- **Strength Progress**: Track personal records and improvements
+- **Body Measurements**: Log and visualize body measurements
+- **Photo Progress**: Upload and compare progress photos
+- **Calendar View**: Workout history in calendar format
 
-### Secondary Colors
-- **Success Green**: `#10b981` - Achievements, completed workouts, positive metrics
-- **Warning Orange**: `#f59e0b` - Alerts, reminders, moderate intensity
-- **Danger Red**: `#ef4444` - Errors, high intensity, critical alerts
-- **Info Purple**: `#8b5cf6` - Information, tips, special features
+### 4.4 Exercise Categories
+- Chest
+- Back
+- Shoulders
+- Arms (Biceps/Triceps)
+- Legs
+- Core/Abs
+- Cardio
+- Full Body
 
-### Neutral Colors
-- **Dark Gray**: `#1f2937` - Primary text, headers
-- **Medium Gray**: `#6b7280` - Secondary text, labels
-- **Light Gray**: `#e5e7eb` - Borders, dividers
-- **Background**: `#f9fafb` - Page background
-- **White**: `#ffffff` - Cards, containers
+### 4.5 User Profile
+- Personal information (name, age, height, weight)
+- Fitness goals
+- Preferences and settings
+- Achievement badges
 
-### Accent Colors
-- **Gold**: `#fbbf24` - Premium features, achievements
-- **Teal**: `#14b8a6` - Nutrition tracking
-- **Pink**: `#ec4899` - Social features, sharing
+## 5. Component Structure
 
-## Typography
+### 5.1 Layout Components
 
-### Font Families
-- **Headings**: Inter, SF Pro Display, or Poppins (Bold, Semi-Bold)
-- **Body Text**: Inter, SF Pro Text, or Open Sans (Regular, Medium)
-- **Numbers/Stats**: Roboto Mono or JetBrains Mono (for data display)
+#### Header
+- Logo and app name
+- Navigation menu
+- User profile dropdown
+- Notifications icon
 
-### Font Sizes
-- **H1**: 2.5rem (40px) - Page titles
-- **H2**: 2rem (32px) - Section headers
-- **H3**: 1.5rem (24px) - Subsection headers
-- **H4**: 1.25rem (20px) - Card titles
-- **Body**: 1rem (16px) - Regular text
-- **Small**: 0.875rem (14px) - Labels, captions
-- **Tiny**: 0.75rem (12px) - Metadata, timestamps
+#### Sidebar (Desktop)
+- Navigation links with icons
+- Active state indication
+- Collapsible on smaller screens
 
-## Layout & Spacing
+#### Footer
+- Copyright information
+- Links to privacy policy and terms
 
-### Grid System
-- 12-column responsive grid
-- Breakpoints:
-  - Mobile: < 640px
-  - Tablet: 640px - 1024px
-  - Desktop: > 1024px
-  - Large Desktop: > 1440px
+### 5.2 Common Components
 
-### Spacing Scale
-- **xs**: 4px
-- **sm**: 8px
-- **md**: 16px
-- **lg**: 24px
-- **xl**: 32px
-- **2xl**: 48px
-- **3xl**: 64px
+#### Button
+- Variants: primary, secondary, outline, ghost, danger
+- Sizes: sm, md, lg
+- States: default, hover, active, disabled, loading
 
-### Component Spacing
-- Card padding: 24px
-- Section margins: 32px
-- Input field height: 40px
-- Button height: 40px (small: 32px, large: 48px)
-- Border radius: 8px (buttons/cards), 4px (inputs)
+#### Card
+- Container with shadow and rounded corners
+- Optional header and footer sections
+- Padding variants
 
-## User Interface Components
+#### Input
+- Text, number, date, select types
+- Label and error message support
+- Icon support (prefix/suffix)
 
-### Navigation
-- **Top Navigation Bar**: Logo, user profile, notifications
-- **Sidebar Navigation**: Main menu items with icons
-- **Mobile Navigation**: Bottom tab bar or hamburger menu
+#### Modal
+- Overlay with centered content
+- Close button and backdrop click to close
+- Sizes: sm, md, lg, xl, full
 
-### Cards
-- Elevated shadow for depth
-- Rounded corners (8px)
-- White background with subtle border
-- Hover state with slight elevation increase
+#### Badge
+- Color variants matching theme
+- Sizes: sm, md, lg
 
-### Buttons
-- **Primary**: Solid background with primary color
-- **Secondary**: Outlined with transparent background
-- **Tertiary**: Text only, no background
-- **Icon Buttons**: Square or circular with icon
-- States: Default, Hover, Active, Disabled
+#### Toast/Notification
+- Success, error, warning, info types
+- Auto-dismiss functionality
+- Position: top-right, top-center, bottom-right, etc.
 
-### Forms
-- Clear labels above inputs
-- Placeholder text for guidance
-- Inline validation with error messages
-- Success indicators for completed fields
+### 5.3 Dashboard Components
 
-### Data Visualization
-- Line charts for progress over time
-- Bar charts for workout volume comparison
-- Pie charts for macro distribution
-- Heat maps for workout frequency
-- Color-coded intensity levels
+#### StatCard
+- Icon
+- Label
+- Value (large number)
+- Change indicator (percentage up/down)
+- Trend indicator
 
-## User Flows
+#### ActivityChart
+- Bar or line chart
+- Time period selector (week, month, year)
+- Tooltip on hover
+- Legend
 
-### Onboarding Flow
-1. Welcome screen with app overview
-2. Account creation (email/password or social login)
-3. Profile setup (age, gender, fitness level)
-4. Goal setting (weight loss, muscle gain, maintenance)
-5. Preferences (units, notifications)
-6. Dashboard tour
+#### RecentWorkoutCard
+- Workout name
+- Date and duration
+- Exercise count
+- Quick action buttons (view, edit, delete)
 
-### Workout Logging Flow
-1. Navigate to "New Workout"
-2. Select workout template or create custom
-3. Add exercises from library
-4. Log sets, reps, and weight for each exercise
-5. Add notes (optional)
-6. Complete workout and view summary
-7. Save to history
+#### GoalProgressBar
+- Goal name
+- Current value / target value
+- Progress bar with percentage
+- Status indicator
 
-### Progress Tracking Flow
-1. Navigate to "Progress" section
-2. Select metric type (weight, measurements, photos)
-3. Enter current data
-4. View historical data and trends
-5. Compare with previous entries
-6. Set or update goals
+### 5.4 Workout Components
 
-## Data Models
+#### ExerciseCard
+- Exercise name and image
+- Category badge
+- Muscle group tags
+- Add to workout button
+- Favorite icon
 
-### User
-- id, email, password (hashed)
-- profile (name, age, gender, height)
-- preferences (units, theme, notifications)
-- goals (target weight, target date)
-- createdAt, updatedAt
+#### ExerciseForm
+- Exercise selector
+- Set/rep/weight inputs
+- Add set button
+- Notes textarea
+- Save and cancel actions
 
-### Workout
-- id, userId, name, date
-- exercises (array of exercise objects)
-- duration, notes
-- totalVolume, caloriesBurned
-- createdAt, updatedAt
+#### SetTracker
+- Set number
+- Reps input
+- Weight input
+- Completed checkbox
+- Delete set button
 
-### Exercise
-- id, workoutId, exerciseType
-- sets (array of set objects)
-- restTime, notes
+#### WorkoutTimer
+- Duration display (HH:MM:SS)
+- Start/pause/stop controls
+- Rest timer with countdown
+- Audio/visual alerts
 
-### Set
-- reps, weight, unit
-- completed (boolean)
-- rpe (rate of perceived exertion)
+### 5.5 Progress Components
 
-### BodyMetric
-- id, userId, date
-- weight, bodyFat, measurements
-- photoUrl
-- notes
+#### ProgressChart
+- Line chart for weight/measurements
+- Date range selector
+- Data point markers
+- Zoom and pan functionality
 
-### NutritionLog
-- id, userId, date
-- meals (array of meal objects)
-- totalCalories, macros (protein, carbs, fat)
-- waterIntake
+#### MeasurementForm
+- Date picker
+- Measurement inputs (weight, body fat %, measurements)
+- Save button
 
-## Security & Privacy
+#### CalendarView
+- Month/week view toggle
+- Workout indicators on dates
+- Click to view workout details
+- Color coding by workout type
 
-- Secure authentication with bcrypt password hashing
-- JWT tokens with expiration
-- HTTPS encryption for all data transmission
-- Input sanitization to prevent XSS and SQL injection
-- Rate limiting on API endpoints
-- User data encryption at rest
-- GDPR compliance for data export and deletion
-- Privacy policy and terms of service
+#### PhotoComparison
+- Side-by-side photo display
+- Date labels
+- Upload new photo button
+- Delete photo option
 
-## Performance Requirements
+## 6. Responsive Design
 
-- Initial page load: < 3 seconds
-- API response time: < 500ms
-- Smooth 60fps animations
-- Optimized images and lazy loading
-- Code splitting for faster initial load
-- Caching strategy for frequently accessed data
-- Progressive Web App (PWA) capabilities
+### 6.1 Breakpoints
+- **Mobile**: < 640px (sm)
+- **Tablet**: 640px - 1024px (md-lg)
+- **Desktop**: > 1024px (xl)
 
-## Accessibility
+### 6.2 Mobile Adaptations
+- Sidebar converts to bottom navigation or hamburger menu
+- Stat cards stack vertically
+- Charts adapt to smaller width
+- Forms use full-width inputs
+- Modal takes full screen on mobile
+- Touch-friendly button sizes (min 44x44px)
 
-- WCAG 2.1 Level AA compliance
+### 6.3 Tablet Adaptations
+- 2-column grid for stat cards
+- Sidebar can be toggled
+- Charts use available width
+
+## 7. User Experience (UX) Guidelines
+
+### 7.1 Interactions
+- **Hover States**: Subtle color changes and elevation
+- **Click Feedback**: Button press animation
+- **Loading States**: Skeleton screens and spinners
+- **Empty States**: Helpful illustrations and CTAs
+- **Error States**: Clear error messages with recovery actions
+
+### 7.2 Animations
+- **Page Transitions**: Fade in/out (200ms)
+- **Component Entry**: Slide up with fade (300ms)
+- **Micro-interactions**: Scale on click (150ms)
+- **Chart Animations**: Progressive reveal (500ms)
+
+### 7.3 Accessibility
+- WCAG 2.1 AA compliance
 - Keyboard navigation support
-- Screen reader compatibility
-- Sufficient color contrast ratios
-- Alt text for all images
-- Focus indicators for interactive elements
-- Responsive text sizing
+- Screen reader friendly
+- Sufficient color contrast (4.5:1 minimum)
+- Focus indicators
+- ARIA labels and roles
 
-## Future Enhancements
+## 8. Data Management
 
-- Social features (friend challenges, leaderboards)
-- Integration with fitness trackers (Fitbit, Apple Watch)
-- AI-powered workout recommendations
-- Video exercise demonstrations
-- Meal planning and recipe suggestions
-- Personal trainer marketplace
-- Mobile app (React Native or Flutter)
-- Offline mode with data sync
-- Multi-language support
-- Dark mode theme
+### 8.1 Local Storage (Phase 1)
+- Store user data in browser localStorage
+- JSON format for exercises, workouts, progress
+- Automatic save on data changes
+- Export/import functionality
 
-## Success Metrics
+### 8.2 Future Backend Integration (Phase 2)
+- RESTful API or GraphQL
+- User authentication (JWT)
+- Cloud data synchronization
+- Multi-device support
 
-- User engagement (daily/weekly active users)
-- Workout completion rate
-- User retention (30-day, 90-day)
-- Average session duration
-- Feature adoption rates
-- User satisfaction scores
-- App performance metrics (load time, error rate)
+## 9. Performance Optimization
 
-## Development Phases
+### 9.1 Code Splitting
+- Route-based code splitting
+- Lazy loading for heavy components
+- Dynamic imports for modals and charts
 
-### Phase 1: MVP (Minimum Viable Product)
-- User authentication and profile
-- Basic workout logging
-- Simple dashboard with stats
-- Progress tracking (weight only)
+### 9.2 Asset Optimization
+- Image optimization (WebP format)
+- SVG for icons
+- Minification and compression
+- CDN for static assets (future)
 
-### Phase 2: Enhanced Features
-- Exercise library and templates
-- Advanced analytics and charts
-- Nutrition logging
-- Progress photos
+### 9.3 Rendering Optimization
+- React.memo for expensive components
+- useMemo and useCallback hooks
+- Virtual scrolling for long lists
+- Debouncing for search inputs
 
-### Phase 3: Social & Integration
+## 10. Development Phases
+
+### Phase 1: MVP (Weeks 1-3)
+- Basic dashboard with mock data
+- Workout logging functionality
+- Exercise library (pre-defined exercises)
+- Local storage implementation
+- Responsive layout
+
+### Phase 2: Enhanced Features (Weeks 4-6)
+- Progress tracking and charts
+- Calendar view
+- Workout templates
+- Advanced statistics
+- Export/import data
+
+### Phase 3: Polish & Optimization (Weeks 7-8)
+- Performance optimization
+- Accessibility improvements
+- Dark mode
+- PWA capabilities
+- User testing and refinements
+
+### Phase 4: Backend Integration (Future)
+- User authentication
+- Cloud storage
 - Social features
-- Fitness tracker integration
-- Mobile app
-- Premium features
+- Mobile app (React Native)
 
-### Phase 4: AI & Personalization
-- AI recommendations
-- Personalized workout plans
-- Advanced analytics
-- Coach matching platform
+## 11. Testing Strategy
 
-## Conclusion
+### 11.1 Unit Tests
+- Component testing with React Testing Library
+- Utility function tests
+- Custom hooks testing
 
-Mr. Coach aims to be a comprehensive, user-friendly fitness tracking platform that motivates users to achieve their fitness goals through intuitive design, powerful features, and actionable insights. The design emphasizes clarity, ease of use, and visual appeal while maintaining high performance and accessibility standards.
+### 11.2 Integration Tests
+- User flow testing
+- Form submission tests
+- Data persistence tests
+
+### 11.3 E2E Tests
+- Critical user journeys (Cypress/Playwright)
+- Cross-browser testing
+
+## 12. Browser Support
+- Chrome (last 2 versions)
+- Firefox (last 2 versions)
+- Safari (last 2 versions)
+- Edge (last 2 versions)
+- Mobile browsers (iOS Safari, Chrome Mobile)
+
+## 13. Conclusion
+
+This design specification provides a comprehensive blueprint for building Mr. Coach fitness dashboard. The modular architecture, clear component structure, and phased development approach ensure a maintainable and scalable application that delivers an excellent user experience for fitness enthusiasts.
