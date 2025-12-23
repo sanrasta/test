@@ -1,0 +1,156 @@
+:root {
+  /* Primary Colors */
+  --color-primary: #2563eb;
+  --color-primary-dark: #1e40af;
+  --color-primary-light: #60a5fa;
+  
+  /* Secondary Colors */
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
+  --color-danger: #ef4444;
+  --color-info: #8b5cf6;
+  
+  /* Neutral Colors */
+  --color-dark-gray: #1f2937;
+  --color-medium-gray: #6b7280;
+  --color-light-gray: #e5e7eb;
+  --color-background: #f9fafb;
+  --color-white: #ffffff;
+  
+  /* Accent Colors */
+  --color-gold: #fbbf24;
+  --color-teal: #14b8a6;
+  --color-pink: #ec4899;
+  
+  /* Text Colors */
+  --color-text-primary: #1f2937;
+  --color-text-secondary: #6b7280;
+  --color-text-light: #9ca3af;
+  
+  /* Font Families */
+  --font-heading: 'Inter', 'SF Pro Display', 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', 'SF Pro Text', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'Roboto Mono', 'JetBrains Mono', 'Courier New', monospace;
+  
+  /* Font Sizes */
+  --font-size-h1: 2.5rem;     /* 40px */
+  --font-size-h2: 2rem;       /* 32px */
+  --font-size-h3: 1.5rem;     /* 24px */
+  --font-size-h4: 1.25rem;    /* 20px */
+  --font-size-body: 1rem;     /* 16px */
+  --font-size-small: 0.875rem; /* 14px */
+  --font-size-tiny: 0.75rem;  /* 12px */
+  
+  /* Font Weights */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  
+  /* Spacing Scale */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-2xl: 48px;
+  --spacing-3xl: 64px;
+  
+  /* Component Spacing */
+  --card-padding: 24px;
+  --section-margin: 32px;
+  --input-height: 40px;
+  --button-height: 40px;
+  --button-height-small: 32px;
+  --button-height-large: 48px;
+  
+  /* Border Radius */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+  
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  
+  /* Transitions */
+  --transition-fast: 150ms ease-in-out;
+  --transition-base: 250ms ease-in-out;
+  --transition-slow: 350ms ease-in-out;
+  
+  /* Z-Index Scale */
+  --z-dropdown: 1000;
+  --z-sticky: 1020;
+  --z-fixed: 1030;
+  --z-modal-backdrop: 1040;
+  --z-modal: 1050;
+  --z-popover: 1060;
+  --z-tooltip: 1070;
+  
+  /* Breakpoints (for reference in JS) */
+  --breakpoint-mobile: 640px;
+  --breakpoint-tablet: 1024px;
+  --breakpoint-desktop: 1440px;
+  
+  /* Layout */
+  --sidebar-width: 260px;
+  --topbar-height: 64px;
+  --max-content-width: 1440px;
+  
+  /* Borders */
+  --border-width: 1px;
+  --border-width-thick: 2px;
+  --border-color: var(--color-light-gray);
+  --border-color-dark: var(--color-medium-gray);
+  
+  /* Opacity */
+  --opacity-disabled: 0.5;
+  --opacity-hover: 0.8;
+  
+  /* Chart Colors */
+  --chart-color-1: var(--color-primary);
+  --chart-color-2: var(--color-success);
+  --chart-color-3: var(--color-warning);
+  --chart-color-4: var(--color-info);
+  --chart-color-5: var(--color-teal);
+  --chart-color-6: var(--color-pink);
+  
+  /* Status Colors */
+  --status-active: var(--color-success);
+  --status-pending: var(--color-warning);
+  --status-inactive: var(--color-medium-gray);
+  --status-error: var(--color-danger);
+  
+  /* Background Variants */
+  --bg-primary: var(--color-primary);
+  --bg-success: var(--color-success);
+  --bg-warning: var(--color-warning);
+  --bg-danger: var(--color-danger);
+  --bg-info: var(--color-info);
+  --bg-light: var(--color-background);
+  --bg-white: var(--color-white);
+  
+  /* Background Opacity Variants */
+  --bg-primary-light: rgba(37, 99, 235, 0.1);
+  --bg-success-light: rgba(16, 185, 129, 0.1);
+  --bg-warning-light: rgba(245, 158, 11, 0.1);
+  --bg-danger-light: rgba(239, 68, 68, 0.1);
+  --bg-info-light: rgba(139, 92, 246, 0.1);
+}
+
+/* Dark Mode Variables (optional for future enhancement) */
+[data-theme="dark"] {
+  --color-dark-gray: #f9fafb;
+  --color-medium-gray: #e5e7eb;
+  --color-light-gray: #374151;
+  --color-background: #111827;
+  --color-white: #1f2937;
+  --color-text-primary: #f9fafb;
+  --color-text-secondary: #d1d5db;
+  --border-color: #374151;
+  --border-color-dark: #4b5563;
+}
