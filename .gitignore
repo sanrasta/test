@@ -10,8 +10,7 @@ node_modules/
 /build
 /dist
 
-# Misc
-.DS_Store
+# Environment variables
 .env
 .env.local
 .env.development.local
@@ -22,23 +21,26 @@ node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+pnpm-debug.log*
 lerna-debug.log*
 
 # Editor directories and files
+.vscode/*
+!.vscode/extensions.json
 .idea
-.vscode
-*.swp
-*.swo
-*~
-.project
-.classpath
-.settings/
-*.sublime-workspace
-*.sublime-project
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Temporary files
+*.tmp
+*.temp
 
 # OS files
 Thumbs.db
-.DS_Store
 
 # Optional npm cache directory
 .npm
@@ -46,73 +48,22 @@ Thumbs.db
 # Optional eslint cache
 .eslintcache
 
-# Optional REPL history
-.node_repl_history
+# Optional stylelint cache
+.stylelintcache
 
-# Output of 'npm pack'
-*.tgz
+# Yarn
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+.yarn/install-state.gz
+.pnp.*
 
-# Yarn Integrity file
-.yarn-integrity
+# TypeScript
+*.tsbuildinfo
 
-# dotenv environment variables file
-.env
-.env.test
-
-# parcel-bundler cache
-.cache
-.parcel-cache
-
-# Next.js build output
-.next
-out
-
-# Nuxt.js build / generate output
-.nuxt
-
-# Gatsby files
+# Local development
 .cache/
-public
 
-# Vuepress build output
-.vuepress/dist
-
-# Serverless directories
-.serverless/
-
-# FuseBox cache
-.fusebox/
-
-# DynamoDB Local files
-.dynamodb/
-
-# TernJS port file
-.tern-port
-
-# Stores VSCode versions used for testing VSCode extensions
-.vscode-test
-
-# Temporary folders
-tmp/
-temp/
-
-# Database files
-*.sqlite
-*.sqlite3
-*.db
-
-# Uploads and user generated content
-uploads/
-public/uploads/
-
-# Progress photos
-progress-photos/
-
-# Backup files
-*.backup
-*.bak
-
-# Lock files (keep yarn.lock or package-lock.json based on preference)
-# Uncomment if you want to ignore lock files
-# package-lock.json
-# yarn.lock
+# Vite
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*

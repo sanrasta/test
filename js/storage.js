@@ -1,2 +1,409 @@
-{
-  "code": "/**\n * LocalStorage Management Module\n * Handles all data persistence operations for the Mr. Coach Fitness Dashboard\n */\n\nconst Storage = {\n  // Storage keys\n  KEYS: {\n    USER_PROFILE: 'mrcoach_user_profile',\n    WORKOUTS: 'mrcoach_workouts',\n    EXERCISES: 'mrcoach_exercises',\n    BODY_METRICS: 'mrcoach_body_metrics',\n    NUTRITION_LOGS: 'mrcoach_nutrition_logs',\n    GOALS: 'mrcoach_goals',\n    PREFERENCES: 'mrcoach_preferences',\n    TEMPLATES: 'mrcoach_workout_templates',\n    PERSONAL_RECORDS: 'mrcoach_personal_records'\n  },\n\n  /**\n   * Save data to localStorage\n   * @param {string} key - Storage key\n   * @param {any} data - Data to store\n   * @returns {boolean} Success status\n   */\n  save(key, data) {\n    try {\n      const serialized = JSON.stringify(data);\n      localStorage.setItem(key, serialized);\n      return true;\n    } catch (error) {\n      console.error('Error saving to localStorage:', error);\n      return false;\n    }\n  },\n\n  /**\n   * Load data from localStorage\n   * @param {string} key - Storage key\n   * @param {any} defaultValue - Default value if key doesn't exist\n   * @returns {any} Stored data or default value\n   */\n  load(key, defaultValue = null) {\n    try {\n      const item = localStorage.getItem(key);\n      if (item === null) {\n        return defaultValue;\n      }\n      return JSON.parse(item);\n    } catch (error) {\n      console.error('Error loading from localStorage:', error);\n      return defaultValue;\n    }\n  },\n\n  /**\n   * Remove data from localStorage\n   * @param {string} key - Storage key\n   * @returns {boolean} Success status\n   */\n  remove(key) {\n    try {\n      localStorage.removeItem(key);\n      return true;\n    } catch (error) {\n      console.error('Error removing from localStorage:', error);\n      return false;\n    }\n  },\n\n  /**\n   * Clear all Mr. Coach data from localStorage\n   * @returns {boolean} Success status\n   */\n  clearAll() {\n    try {\n      Object.values(this.KEYS).forEach(key => {\n        localStorage.removeItem(key);\n      });\n      return true;\n    } catch (error) {\n      console.error('Error clearing localStorage:', error);\n      return false;\n    }\n  },\n\n  /**\n   * Check if localStorage is available\n   * @returns {boolean} Availability status\n   */\n  isAvailable() {\n    try {\n      const test = '__storage_test__';\n      localStorage.setItem(test, test);\n      localStorage.removeItem(test);\n      return true;\n    } catch (error) {\n      return false;\n    }\n  },\n\n  // User Profile Methods\n  saveUserProfile(profile) {\n    return this.save(this.KEYS.USER_PROFILE, {\n      ...profile,\n      updatedAt: new Date().toISOString()\n    });\n  },\n\n  loadUserProfile() {\n    return this.load(this.KEYS.USER_PROFILE, {\n      name: '',\n      age: null,\n      gender: '',\n      height: null,\n      currentWeight: null,\n      fitnessLevel: 'beginner',\n      createdAt: new Date().toISOString(),\n      updatedAt: new Date().toISOString()\n    });\n  },\n\n  // Workout Methods\n  saveWorkout(workout) {\n    const workouts = this.loadWorkouts();\n    const workoutWithId = {\n      ...workout,\n      id: workout.id || this.generateId(),\n      createdAt: workout.createdAt || new Date().toISOString(),\n      updatedAt: new Date().toISOString()\n    };\n    \n    const existingIndex = workouts.findIndex(w => w.id === workoutWithId.id);\n    if (existingIndex >= 0) {\n      workouts[existingIndex] = workoutWithId;\n    } else {\n      workouts.push(workoutWithId);\n    }\n    \n    return this.save(this.KEYS.WORKOUTS, workouts);\n  },\n\n  loadWorkouts() {\n    return this.load(this.KEYS.WORKOUTS, []);\n  },\n\n  getWorkoutById(id) {\n    const workouts = this.loadWorkouts();\n    return workouts.find(w => w.id === id);\n  },\n\n  deleteWorkout(id) {\n    const workouts = this.loadWorkouts();\n    const filtered = workouts.filter(w => w.id !== id);\n    return this.save(this.KEYS.WORKOUTS, filtered);\n  },\n\n  getWorkoutsByDateRange(startDate, endDate) {\n    const workouts = this.loadWorkouts();\n    return workouts.filter(w => {\n      const workoutDate = new Date(w.date);\n      return workoutDate >= new Date(startDate) && workoutDate <= new Date(endDate);\n    });\n  },\n\n  // Body Metrics Methods\n  saveBodyMetric(metric) {\n    const metrics = this.loadBodyMetrics();\n    const metricWithId = {\n      ...metric,\n      id: metric.id || this.generateId(),\n      createdAt: metric.createdAt || new Date().toISOString()\n    };\n    \n    const existingIndex = metrics.findIndex(m => m.id === metricWithId.id);\n    if (existingIndex >= 0) {\n      metrics[existingIndex] = metricWithId;\n    } else {\n      metrics.push(metricWithId);\n    }\n    \n    metrics.sort((a, b) => new Date(b.date) - new Date(a.date));\n    return this.save(this.KEYS.BODY_METRICS, metrics);\n  },\n\n  loadBodyMetrics() {\n    return this.load(this.KEYS.BODY_METRICS, []);\n  },\n\n  deleteBodyMetric(id) {\n    const metrics = this.loadBodyMetrics();\n    const filtered = metrics.filter(m => m.id !== id);\n    return this.save(this.KEYS.BODY_METRICS, filtered);\n  },\n\n  getLatestBodyMetric() {\n    const metrics = this.loadBodyMetrics();\n    return metrics.length > 0 ? metrics[0] : null;\n  },\n\n  // Nutrition Log Methods\n  saveNutritionLog(log) {\n    const logs = this.loadNutritionLogs();\n    const logWithId = {\n      ...log,\n      id: log.id || this.generateId(),\n      createdAt: log.createdAt || new Date().toISOString(),\n      updatedAt: new Date().toISOString()\n    };\n    \n    const existingIndex = logs.findIndex(l => l.id === logWithId.id);\n    if (existingIndex >= 0) {\n      logs[existingIndex] = logWithId;\n    } else {\n      logs.push(logWithId);\n    }\n    \n    return this.save(this.KEYS.NUTRITION_LOGS, logs);\n  },\n\n  loadNutritionLogs() {\n    return this.load(this.KEYS.NUTRITION_LOGS, []);\n  },\n\n  getNutritionLogByDate(date) {\n    const logs = this.loadNutritionLogs();\n    return logs.find(l => l.date === date);\n  },\n\n  deleteNutritionLog(id) {\n    const logs = this.loadNutritionLogs();\n    const filtered = logs.filter(l => l.id !== id);\n    return this.save(this.KEYS.NUTRITION_LOGS, filtered);\n  },\n\n  // Goals Methods\n  saveGoals(goals) {\n    return this.save(this.KEYS.GOALS, {\n      ...goals,\n      updatedAt: new Date().toISOString()\n    });\n  },\n\n  loadGoals() {\n    return this.load(this.KEYS.GOALS, {\n      targetWeight: null,\n      targetDate: null,\n      weeklyWorkouts: 3,\n      dailyCalories: 2000,\n      dailyProtein: 150,\n      dailyCarbs: 200,\n      dailyFat: 65,\n      waterIntake: 8\n    });\n  },\n\n  // Preferences Methods\n  savePreferences(preferences) {\n    return this.save(this.KEYS.PREFERENCES, {\n      ...preferences,\n      updatedAt: new Date().toISOString()\n    });\n  },\n\n  loadPreferences() {\n    return this.load(this.KEYS.PREFERENCES, {\n      theme: 'light',\n      units: 'metric',\n      notifications: true,\n      soundEffects: true,\n      restTimerSound: true,\n      weekStartsOn: 'monday'\n    });\n  },\n\n  // Workout Templates Methods\n  saveTemplate(template) {\n    const templates = this.loadTemplates();\n    const templateWithId = {\n      ...template,\n      id: template.id || this.generateId(),\n      createdAt: template.createdAt || new Date().toISOString(),\n      updatedAt: new Date().toISOString()\n    };\n    \n    const existingIndex = templates.findIndex(t => t.id === templateWithId.id);\n    if (existingIndex >= 0) {\n      templates[existingIndex] = templateWithId;\n    } else {\n      templates.push(templateWithId);\n    }\n    \n    return this.save(this.KEYS.TEMPLATES, templates);\n  },\n\n  loadTemplates() {\n    return this.load(this.KEYS.TEMPLATES, []);\n  },\n\n  deleteTemplate(id) {\n    const templates = this.loadTemplates();\n    const filtered = templates.filter(t => t.id !== id);\n    return this.save(this.KEYS.TEMPLATES, filtered);\n  },\n\n  // Personal Records Methods\n  savePersonalRecord(record) {\n    const records = this.loadPersonalRecords();\n    const recordWithId = {\n      ...record,\n      id: record.id || this.generateId(),\n      achievedAt: record.achievedAt || new Date().toISOString()\n    };\n    \n    const existingIndex = records.findIndex(r => \n      r.exerciseType === recordWithId.exerciseType\n    );\n    \n    if (existingIndex >= 0) {\n      if (recordWithId.weight > records[existingIndex].weight) {\n        records[existingIndex] = recordWithId;\n      }\n    } else {\n      records.push(recordWithId);\n    }\n    \n    return this.save(this.KEYS.PERSONAL_RECORDS, records);\n  },\n\n  loadPersonalRecords() {\n    return this.load(this.KEYS.PERSONAL_RECORDS, []);\n  },\n\n  getPersonalRecordByExercise(exerciseType) {\n    const records = this.loadPersonalRecords();\n    return records.find(r => r.exerciseType === exerciseType);\n  },\n\n  // Utility Methods\n  generateId() {\n    return `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;\n  },\n\n  /**\n   * Export all data as JSON\n   * @returns {object} All stored data\n   */\n  exportAllData() {\n    return {\n      userProfile: this.loadUserProfile(),\n      workouts: this.loadWorkouts(),\n      bodyMetrics: this.loadBodyMetrics(),\n      nutritionLogs: this.loadNutritionLogs(),\n      goals: this.loadGoals(),\n      preferences: this.loadPreferences(),\n      templates: this.loadTemplates(),\n      personalRecords: this.loadPersonalRecords(),\n      exportedAt: new Date().toISOString()\n    };\n  },\n\n  /**\n   * Import data from JSON\n   * @param {object} data - Data to import\n   * @returns {boolean} Success status\n   */\n  importData(data) {\n    try {\n      if (data.userProfile) this.saveUserProfile(data.userProfile);\n      if (data.workouts) this.save(this.KEYS.WORKOUTS, data.workouts);\n      if (data.bodyMetrics) this.save(this.KEYS.BODY_METRICS, data.bodyMetrics);\n      if (data.nutritionLogs) this.save(this.KEYS.NUTRITION_LOGS, data.nutritionLogs);\n      if (data.goals) this.saveGoals(data.goals);\n      if (data.preferences) this.savePreferences(data.preferences);\n      if (data.templates) this.save(this.KEYS.TEMPLATES, data.templates);\n      if (data.personalRecords) this.save(this.KEYS.PERSONAL_RECORDS, data.personalRecords);\n      return true;\n    } catch (error) {\n      console.error('Error importing data:', error);\n      return false;\n    }\n  },\n\n  /**\n   * Get storage usage information\n   * @returns {object} Storage statistics\n   */\n  getStorageInfo() {\n    let totalSize = 0;\n    const details = {};\n    \n    Object.entries(this.KEYS).forEach(([name, key]) => {\n      const item = localStorage.getItem(key);\n      const size = item ? new Blob([item]).size : 0;\n      details[name] = {\n        key,\n        size,\n        sizeKB: (size / 1024).toFixed(2)\n      };\n      totalSize += size;\n    });\n    \n    return {\n      totalSize,\n      totalSizeKB: (totalSize / 1024).toFixed(2),\n      totalSizeMB: (totalSize / (1024 * 1024)).toFixed(2),\n      details\n    };\n  }\n};\n\n// Initialize storage check on load\nif (!Storage.isAvailable()) {\n  console.warn('LocalStorage is not available. Data will not persist.');\n}\n\n// Export for use in other modules\nif (typeof module !==
+/**
+ * LocalStorage utility module for persisting workout and calorie data
+ * Provides methods to save, retrieve, and manage fitness data in browser storage
+ */
+
+const STORAGE_KEYS = {
+  WORKOUTS: 'mrcoach_workouts',
+  EXERCISES: 'mrcoach_exercises',
+  PROGRESS: 'mrcoach_progress',
+  GOALS: 'mrcoach_goals',
+  USER_PROFILE: 'mrcoach_user_profile',
+  SETTINGS: 'mrcoach_settings',
+  STATS: 'mrcoach_stats'
+};
+
+/**
+ * Storage utility object
+ */
+const Storage = {
+  /**
+   * Save data to localStorage
+   * @param {string} key - Storage key
+   * @param {*} data - Data to store
+   * @returns {boolean} Success status
+   */
+  save(key, data) {
+    try {
+      const serialized = JSON.stringify(data);
+      localStorage.setItem(key, serialized);
+      return true;
+    } catch (error) {
+      console.error('Error saving to localStorage:', error);
+      return false;
+    }
+  },
+
+  /**
+   * Retrieve data from localStorage
+   * @param {string} key - Storage key
+   * @param {*} defaultValue - Default value if key doesn't exist
+   * @returns {*} Retrieved data or default value
+   */
+  get(key, defaultValue = null) {
+    try {
+      const item = localStorage.getItem(key);
+      return item ? JSON.parse(item) : defaultValue;
+    } catch (error) {
+      console.error('Error reading from localStorage:', error);
+      return defaultValue;
+    }
+  },
+
+  /**
+   * Remove data from localStorage
+   * @param {string} key - Storage key
+   * @returns {boolean} Success status
+   */
+  remove(key) {
+    try {
+      localStorage.removeItem(key);
+      return true;
+    } catch (error) {
+      console.error('Error removing from localStorage:', error);
+      return false;
+    }
+  },
+
+  /**
+   * Clear all app data from localStorage
+   * @returns {boolean} Success status
+   */
+  clear() {
+    try {
+      Object.values(STORAGE_KEYS).forEach(key => {
+        localStorage.removeItem(key);
+      });
+      return true;
+    } catch (error) {
+      console.error('Error clearing localStorage:', error);
+      return false;
+    }
+  },
+
+  /**
+   * Check if a key exists in localStorage
+   * @param {string} key - Storage key
+   * @returns {boolean} True if key exists
+   */
+  exists(key) {
+    return localStorage.getItem(key) !== null;
+  },
+
+  // Workout-specific methods
+  workouts: {
+    getAll() {
+      return Storage.get(STORAGE_KEYS.WORKOUTS, []);
+    },
+
+    save(workouts) {
+      return Storage.save(STORAGE_KEYS.WORKOUTS, workouts);
+    },
+
+    add(workout) {
+      const workouts = this.getAll();
+      workouts.push({
+        ...workout,
+        id: workout.id || Date.now().toString(),
+        createdAt: workout.createdAt || new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      });
+      return this.save(workouts);
+    },
+
+    update(id, updatedWorkout) {
+      const workouts = this.getAll();
+      const index = workouts.findIndex(w => w.id === id);
+      if (index !== -1) {
+        workouts[index] = {
+          ...workouts[index],
+          ...updatedWorkout,
+          updatedAt: new Date().toISOString()
+        };
+        return this.save(workouts);
+      }
+      return false;
+    },
+
+    delete(id) {
+      const workouts = this.getAll();
+      const filtered = workouts.filter(w => w.id !== id);
+      return this.save(filtered);
+    },
+
+    getById(id) {
+      const workouts = this.getAll();
+      return workouts.find(w => w.id === id);
+    },
+
+    getByDateRange(startDate, endDate) {
+      const workouts = this.getAll();
+      return workouts.filter(w => {
+        const workoutDate = new Date(w.date);
+        return workoutDate >= startDate && workoutDate <= endDate;
+      });
+    }
+  },
+
+  // Exercise-specific methods
+  exercises: {
+    getAll() {
+      return Storage.get(STORAGE_KEYS.EXERCISES, []);
+    },
+
+    save(exercises) {
+      return Storage.save(STORAGE_KEYS.EXERCISES, exercises);
+    },
+
+    add(exercise) {
+      const exercises = this.getAll();
+      exercises.push({
+        ...exercise,
+        id: exercise.id || Date.now().toString()
+      });
+      return this.save(exercises);
+    },
+
+    getByCategory(category) {
+      const exercises = this.getAll();
+      return exercises.filter(e => e.category === category);
+    },
+
+    getByMuscleGroup(muscleGroup) {
+      const exercises = this.getAll();
+      return exercises.filter(e => 
+        e.muscleGroups && e.muscleGroups.includes(muscleGroup)
+      );
+    }
+  },
+
+  // Progress tracking methods
+  progress: {
+    getAll() {
+      return Storage.get(STORAGE_KEYS.PROGRESS, []);
+    },
+
+    save(entries) {
+      return Storage.save(STORAGE_KEYS.PROGRESS, entries);
+    },
+
+    add(entry) {
+      const entries = this.getAll();
+      entries.push({
+        ...entry,
+        id: entry.id || Date.now().toString(),
+        date: entry.date || new Date().toISOString()
+      });
+      // Sort by date descending
+      entries.sort((a, b) => new Date(b.date) - new Date(a.date));
+      return this.save(entries);
+    },
+
+    getLatest() {
+      const entries = this.getAll();
+      return entries.length > 0 ? entries[0] : null;
+    },
+
+    getByDateRange(startDate, endDate) {
+      const entries = this.getAll();
+      return entries.filter(e => {
+        const entryDate = new Date(e.date);
+        return entryDate >= startDate && entryDate <= endDate;
+      });
+    }
+  },
+
+  // Goals management methods
+  goals: {
+    getAll() {
+      return Storage.get(STORAGE_KEYS.GOALS, []);
+    },
+
+    save(goals) {
+      return Storage.save(STORAGE_KEYS.GOALS, goals);
+    },
+
+    add(goal) {
+      const goals = this.getAll();
+      goals.push({
+        ...goal,
+        id: goal.id || Date.now().toString(),
+        createdAt: goal.createdAt || new Date().toISOString(),
+        completed: goal.completed || false
+      });
+      return this.save(goals);
+    },
+
+    update(id, updatedGoal) {
+      const goals = this.getAll();
+      const index = goals.findIndex(g => g.id === id);
+      if (index !== -1) {
+        goals[index] = {
+          ...goals[index],
+          ...updatedGoal,
+          updatedAt: new Date().toISOString()
+        };
+        return this.save(goals);
+      }
+      return false;
+    },
+
+    delete(id) {
+      const goals = this.getAll();
+      const filtered = goals.filter(g => g.id !== id);
+      return this.save(filtered);
+    },
+
+    getActive() {
+      const goals = this.getAll();
+      return goals.filter(g => !g.completed);
+    },
+
+    getCompleted() {
+      const goals = this.getAll();
+      return goals.filter(g => g.completed);
+    }
+  },
+
+  // User profile methods
+  profile: {
+    get() {
+      return Storage.get(STORAGE_KEYS.USER_PROFILE, null);
+    },
+
+    save(profile) {
+      return Storage.save(STORAGE_KEYS.USER_PROFILE, {
+        ...profile,
+        updatedAt: new Date().toISOString()
+      });
+    },
+
+    update(updates) {
+      const profile = this.get() || {};
+      return this.save({
+        ...profile,
+        ...updates
+      });
+    }
+  },
+
+  // Settings methods
+  settings: {
+    get() {
+      return Storage.get(STORAGE_KEYS.SETTINGS, {
+        theme: 'light',
+        units: 'metric',
+        notifications: true
+      });
+    },
+
+    save(settings) {
+      return Storage.save(STORAGE_KEYS.SETTINGS, settings);
+    },
+
+    update(updates) {
+      const settings = this.get();
+      return this.save({
+        ...settings,
+        ...updates
+      });
+    }
+  },
+
+  // Statistics methods
+  stats: {
+    get() {
+      return Storage.get(STORAGE_KEYS.STATS, {
+        totalWorkouts: 0,
+        totalCaloriesBurned: 0,
+        totalActiveMinutes: 0,
+        currentStreak: 0,
+        longestStreak: 0,
+        lastWorkoutDate: null
+      });
+    },
+
+    save(stats) {
+      return Storage.save(STORAGE_KEYS.STATS, stats);
+    },
+
+    update(updates) {
+      const stats = this.get();
+      return this.save({
+        ...stats,
+        ...updates
+      });
+    },
+
+    incrementWorkout(caloriesBurned = 0, duration = 0) {
+      const stats = this.get();
+      const today = new Date().toDateString();
+      const lastWorkout = stats.lastWorkoutDate ? new Date(stats.lastWorkoutDate).toDateString() : null;
+      
+      let newStreak = stats.currentStreak;
+      if (lastWorkout !== today) {
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        const yesterdayStr = yesterday.toDateString();
+        
+        if (lastWorkout === yesterdayStr) {
+          newStreak++;
+        } else if (lastWorkout !== today) {
+          newStreak = 1;
+        }
+      }
+
+      return this.save({
+        totalWorkouts: stats.totalWorkouts + 1,
+        totalCaloriesBurned: stats.totalCaloriesBurned + caloriesBurned,
+        totalActiveMinutes: stats.totalActiveMinutes + duration,
+        currentStreak: newStreak,
+        longestStreak: Math.max(stats.longestStreak, newStreak),
+        lastWorkoutDate: new Date().toISOString()
+      });
+    }
+  },
+
+  /**
+   * Export all data as JSON
+   * @returns {Object} All stored data
+   */
+  exportData() {
+    return {
+      workouts: this.workouts.getAll(),
+      exercises: this.exercises.getAll(),
+      progress: this.progress.getAll(),
+      goals: this.goals.getAll(),
+      profile: this.profile.get(),
+      settings: this.settings.get(),
+      stats: this.stats.get(),
+      exportDate: new Date().toISOString()
+    };
+  },
+
+  /**
+   * Import data from JSON
+   * @param {Object} data - Data to import
+   * @returns {boolean} Success status
+   */
+  importData(data) {
+    try {
+      if (data.workouts) this.workouts.save(data.workouts);
+      if (data.exercises) this.exercises.save(data.exercises);
+      if (data.progress) this.progress.save(data.progress);
+      if (data.goals) this.goals.save(data.goals);
+      if (data.profile) this.profile.save(data.profile);
+      if (data.settings) this.settings.save(data.settings);
+      if (data.stats) this.stats.save(data.stats);
+      return true;
+    } catch (error) {
+      console.error('Error importing data:', error);
+      return false;
+    }
+  }
+};
+
+// Export for use in other modules
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = Storage;
+}

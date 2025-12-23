@@ -1,2 +1,398 @@
-{
-  "code": "/**\n * Calorie Tracker Module\n * Handles calculation and tracking of calories burned during workouts\n */\n\nclass CalorieTracker {\n  constructor() {\n    this.MET_VALUES = {\n      // Cardio exercises\n      running_slow: 8.0,\n      running_moderate: 10.0,\n      running_fast: 13.0,\n      cycling_light: 6.0,\n      cycling_moderate: 8.0,\n      cycling_vigorous: 12.0,\n      swimming_light: 6.0,\n      swimming_moderate: 8.0,\n      swimming_vigorous: 11.0,\n      walking_slow: 3.0,\n      walking_moderate: 4.0,\n      walking_brisk: 5.0,\n      rowing: 7.0,\n      elliptical: 5.0,\n      stair_climbing: 9.0,\n      jump_rope: 12.0,\n      \n      // Strength training\n      weight_lifting_light: 3.0,\n      weight_lifting_moderate: 5.0,\n      weight_lifting_vigorous: 6.0,\n      bodyweight_exercises: 4.5,\n      circuit_training: 8.0,\n      \n      // Sports\n      basketball: 8.0,\n      soccer: 10.0,\n      tennis: 7.0,\n      volleyball: 4.0,\n      boxing: 12.0,\n      martial_arts: 10.0,\n      \n      // Other activities\n      yoga: 2.5,\n      pilates: 3.0,\n      stretching: 2.3,\n      dancing: 5.0,\n      hiking: 6.0\n    };\n\n    this.calorieHistory = this.loadCalorieHistory();\n  }\n\n  /**\n   * Calculate calories burned using MET (Metabolic Equivalent of Task) formula\n   * Formula: Calories = MET × weight(kg) × time(hours)\n   * @param {string} activityType - Type of exercise\n   * @param {number} durationMinutes - Duration in minutes\n   * @param {number} weightKg - User weight in kilograms\n   * @param {string} intensity - Exercise intensity (light, moderate, vigorous)\n   * @returns {number} Calories burned\n   */\n  calculateCaloriesBurned(activityType, durationMinutes, weightKg, intensity = 'moderate') {\n    if (!activityType || !durationMinutes || !weightKg) {\n      console.error('Missing required parameters for calorie calculation');\n      return 0;\n    }\n\n    const durationHours = durationMinutes / 60;\n    let metValue = this.getMETValue(activityType, intensity);\n    \n    // Calculate calories burned\n    const caloriesBurned = metValue * weightKg * durationHours;\n    \n    return Math.round(caloriesBurned);\n  }\n\n  /**\n   * Get MET value for a specific activity and intensity\n   * @param {string} activityType - Type of exercise\n   * @param {string} intensity - Exercise intensity\n   * @returns {number} MET value\n   */\n  getMETValue(activityType, intensity = 'moderate') {\n    const normalizedActivity = activityType.toLowerCase().replace(/\\s+/g, '_');\n    \n    // Try to find exact match with intensity\n    const activityWithIntensity = `${normalizedActivity}_${intensity}`;\n    if (this.MET_VALUES[activityWithIntensity]) {\n      return this.MET_VALUES[activityWithIntensity];\n    }\n    \n    // Try to find base activity\n    if (this.MET_VALUES[normalizedActivity]) {\n      return this.MET_VALUES[normalizedActivity];\n    }\n    \n    // Default MET values based on intensity\n    const defaultMET = {\n      light: 3.0,\n      moderate: 5.0,\n      vigorous: 8.0\n    };\n    \n    return defaultMET[intensity] || 5.0;\n  }\n\n  /**\n   * Calculate calories burned for strength training based on sets and reps\n   * @param {Array} exercises - Array of exercise objects\n   * @param {number} weightKg - User weight in kilograms\n   * @returns {number} Total calories burned\n   */\n  calculateStrengthTrainingCalories(exercises, weightKg) {\n    if (!exercises || exercises.length === 0) {\n      return 0;\n    }\n\n    let totalCalories = 0;\n    let totalWorkoutMinutes = 0;\n\n    exercises.forEach(exercise => {\n      if (!exercise.sets || exercise.sets.length === 0) return;\n\n      // Estimate time per set (including rest)\n      const timePerSet = 2; // minutes (including rest time)\n      const exerciseMinutes = exercise.sets.length * timePerSet;\n      totalWorkoutMinutes += exerciseMinutes;\n\n      // Calculate intensity based on weight and reps\n      const avgWeight = this.calculateAverageWeight(exercise.sets);\n      const avgReps = this.calculateAverageReps(exercise.sets);\n      \n      let intensity = 'moderate';\n      if (avgWeight > weightKg * 0.8 || avgReps < 6) {\n        intensity = 'vigorous';\n      } else if (avgWeight < weightKg * 0.3 || avgReps > 15) {\n        intensity = 'light';\n      }\n\n      const metValue = this.getMETValue('weight_lifting', intensity);\n      const calories = metValue * weightKg * (exerciseMinutes / 60);\n      totalCalories += calories;\n    });\n\n    return Math.round(totalCalories);\n  }\n\n  /**\n   * Calculate average weight from sets\n   * @param {Array} sets - Array of set objects\n   * @returns {number} Average weight\n   */\n  calculateAverageWeight(sets) {\n    if (!sets || sets.length === 0) return 0;\n    \n    const totalWeight = sets.reduce((sum, set) => sum + (set.weight || 0), 0);\n    return totalWeight / sets.length;\n  }\n\n  /**\n   * Calculate average reps from sets\n   * @param {Array} sets - Array of set objects\n   * @returns {number} Average reps\n   */\n  calculateAverageReps(sets) {\n    if (!sets || sets.length === 0) return 0;\n    \n    const totalReps = sets.reduce((sum, set) => sum + (set.reps || 0), 0);\n    return totalReps / sets.length;\n  }\n\n  /**\n   * Calculate total workout volume (sets × reps × weight)\n   * @param {Array} exercises - Array of exercise objects\n   * @returns {number} Total volume\n   */\n  calculateWorkoutVolume(exercises) {\n    if (!exercises || exercises.length === 0) return 0;\n\n    let totalVolume = 0;\n\n    exercises.forEach(exercise => {\n      if (!exercise.sets || exercise.sets.length === 0) return;\n\n      exercise.sets.forEach(set => {\n        const volume = (set.reps || 0) * (set.weight || 0);\n        totalVolume += volume;\n      });\n    });\n\n    return Math.round(totalVolume);\n  }\n\n  /**\n   * Log calories burned for a workout\n   * @param {Object} workout - Workout object\n   * @param {number} caloriesBurned - Calories burned\n   */\n  logCalories(workout, caloriesBurned) {\n    const entry = {\n      id: this.generateId(),\n      workoutId: workout.id,\n      date: workout.date || new Date().toISOString(),\n      caloriesBurned: caloriesBurned,\n      workoutType: workout.name || 'Unknown',\n      duration: workout.duration || 0,\n      timestamp: new Date().toISOString()\n    };\n\n    this.calorieHistory.push(entry);\n    this.saveCalorieHistory();\n    \n    return entry;\n  }\n\n  /**\n   * Get total calories burned for a specific date\n   * @param {string} date - Date in ISO format\n   * @returns {number} Total calories\n   */\n  getCaloriesForDate(date) {\n    const targetDate = new Date(date).toISOString().split('T')[0];\n    \n    return this.calorieHistory\n      .filter(entry => {\n        const entryDate = new Date(entry.date).toISOString().split('T')[0];\n        return entryDate === targetDate;\n      })\n      .reduce((total, entry) => total + entry.caloriesBurned, 0);\n  }\n\n  /**\n   * Get calories burned over a date range\n   * @param {string} startDate - Start date in ISO format\n   * @param {string} endDate - End date in ISO format\n   * @returns {Array} Array of daily calorie totals\n   */\n  getCaloriesInRange(startDate, endDate) {\n    const start = new Date(startDate);\n    const end = new Date(endDate);\n    const dailyCalories = [];\n\n    for (let date = new Date(start); date <= end; date.setDate(date.getDate() + 1)) {\n      const dateStr = date.toISOString().split('T')[0];\n      const calories = this.getCaloriesForDate(dateStr);\n      \n      dailyCalories.push({\n        date: dateStr,\n        calories: calories\n      });\n    }\n\n    return dailyCalories;\n  }\n\n  /**\n   * Get weekly calorie summary\n   * @returns {Object} Weekly summary\n   */\n  getWeeklySummary() {\n    const today = new Date();\n    const weekAgo = new Date(today);\n    weekAgo.setDate(weekAgo.getDate() - 7);\n\n    const weeklyData = this.getCaloriesInRange(weekAgo.toISOString(), today.toISOString());\n    const totalCalories = weeklyData.reduce((sum, day) => sum + day.calories, 0);\n    const avgCalories = Math.round(totalCalories / 7);\n\n    return {\n      totalCalories,\n      avgCalories,\n      dailyData: weeklyData,\n      workoutDays: weeklyData.filter(day => day.calories > 0).length\n    };\n  }\n\n  /**\n   * Get monthly calorie summary\n   * @returns {Object} Monthly summary\n   */\n  getMonthlySummary() {\n    const today = new Date();\n    const monthAgo = new Date(today);\n    monthAgo.setDate(monthAgo.getDate() - 30);\n\n    const monthlyData = this.getCaloriesInRange(monthAgo.toISOString(), today.toISOString());\n    const totalCalories = monthlyData.reduce((sum, day) => sum + day.calories, 0);\n    const avgCalories = Math.round(totalCalories / 30);\n\n    return {\n      totalCalories,\n      avgCalories,\n      dailyData: monthlyData,\n      workoutDays: monthlyData.filter(day => day.calories > 0).length\n    };\n  }\n\n  /**\n   * Calculate BMR (Basal Metabolic Rate) using Mifflin-St Jeor Equation\n   * @param {number} weightKg - Weight in kilograms\n   * @param {number} heightCm - Height in centimeters\n   * @param {number} age - Age in years\n   * @param {string} gender - 'male' or 'female'\n   * @returns {number} BMR in calories\n   */\n  calculateBMR(weightKg, heightCm, age, gender) {\n    // Mifflin-St Jeor Equation\n    const baseBMR = (10 * weightKg) + (6.25 * heightCm) - (5 * age);\n    \n    if (gender.toLowerCase() === 'male') {\n      return Math.round(baseBMR + 5);\n    } else {\n      return Math.round(baseBMR - 161);\n    }\n  }\n\n  /**\n   * Calculate TDEE (Total Daily Energy Expenditure)\n   * @param {number} bmr - Basal Metabolic Rate\n   * @param {string} activityLevel - Activity level (sedentary, light, moderate, active, very_active)\n   * @returns {number} TDEE in calories\n   */\n  calculateTDEE(bmr, activityLevel) {\n    const activityMultipliers = {\n      sedentary: 1.2,\n      light: 1.375,\n      moderate: 1.55,\n      active: 1.725,\n      very_active: 1.9\n    };\n\n    const multiplier = activityMultipliers[activityLevel] || 1.2;\n    return Math.round(bmr * multiplier);\n  }\n\n  /**\n   * Get calorie goal based on fitness goal\n   * @param {number} tdee - Total Daily Energy Expenditure\n   * @param {string} goal - Fitness goal (lose_weight, maintain, gain_muscle)\n   * @returns {Object} Calorie goal breakdown\n   */\n  getCalorieGoal(tdee, goal) {\n    let targetCalories = tdee;\n    let deficit = 0;\n\n    switch (goal) {\n      case 'lose_weight':\n        deficit = 500; // 500 calorie deficit for ~1 lb/week loss\n        targetCalories = tdee - deficit;\n        break;\n      case 'gain_muscle':\n        deficit = -300; // 300 calorie surplus for muscle gain\n        targetCalories = tdee + 300;\n        break;\n      case 'maintain':\n      default:\n        targetCalories = tdee;\n        break;\n    }\n\n    return {\n      targetCalories: Math.round(targetCalories),\n      tdee: tdee,\n      deficit: deficit,\n      goal: goal\n    };\n  }\n\n  /**\n   * Load calorie history from localStorage\n   * @returns {Array} Calorie history\n   */\n  loadCalorieHistory() {\n    try {\n      const stored = localStorage.getItem('mrcoach_calorie_history');\n      return stored ? JSON.parse(stored) : [];\n    } catch (error) {\n      console.error('Error loading calorie history:', error);\n      return [];\n    }\n  }\n\n  /**\n   * Save calorie history to localStorage\n
+/**
+ * Calorie Tracker Module
+ * Handles tracking and calculating calories burned with data persistence
+ */
+
+class CalorieTracker {
+  constructor() {
+    this.storageKey = 'mrcoach_calories';
+    this.data = this.loadData();
+  }
+
+  /**
+   * Load calorie data from localStorage
+   * @returns {Object} Calorie tracking data
+   */
+  loadData() {
+    try {
+      const stored = localStorage.getItem(this.storageKey);
+      if (stored) {
+        return JSON.parse(stored);
+      }
+    } catch (error) {
+      console.error('Error loading calorie data:', error);
+    }
+    return {
+      dailyEntries: {},
+      totalCalories: 0,
+      weeklyGoal: 2000,
+      lastUpdated: new Date().toISOString()
+    };
+  }
+
+  /**
+   * Save calorie data to localStorage
+   */
+  saveData() {
+    try {
+      this.data.lastUpdated = new Date().toISOString();
+      localStorage.setItem(this.storageKey, JSON.stringify(this.data));
+    } catch (error) {
+      console.error('Error saving calorie data:', error);
+    }
+  }
+
+  /**
+   * Calculate calories burned based on exercise type, duration, and user weight
+   * @param {string} exerciseType - Type of exercise
+   * @param {number} duration - Duration in minutes
+   * @param {number} weight - User weight in kg (default: 70)
+   * @returns {number} Estimated calories burned
+   */
+  calculateCalories(exerciseType, duration, weight = 70) {
+    // MET (Metabolic Equivalent of Task) values for different exercises
+    const metValues = {
+      // Cardio
+      'running': 9.8,
+      'jogging': 7.0,
+      'walking': 3.8,
+      'cycling': 7.5,
+      'swimming': 8.0,
+      'rowing': 6.0,
+      'jumping_rope': 12.3,
+      'elliptical': 5.0,
+      'stair_climbing': 8.8,
+      'hiking': 6.0,
+      
+      // Strength Training
+      'weight_lifting': 6.0,
+      'bodyweight': 5.0,
+      'circuit_training': 8.0,
+      'crossfit': 10.0,
+      'powerlifting': 6.0,
+      
+      // Sports
+      'basketball': 6.5,
+      'soccer': 7.0,
+      'tennis': 7.3,
+      'boxing': 9.0,
+      'martial_arts': 10.3,
+      'volleyball': 4.0,
+      
+      // Low Impact
+      'yoga': 2.5,
+      'pilates': 3.0,
+      'stretching': 2.3,
+      'tai_chi': 3.0,
+      
+      // Default
+      'general': 5.0
+    };
+
+    const met = metValues[exerciseType.toLowerCase()] || metValues['general'];
+    
+    // Formula: Calories = MET × weight (kg) × duration (hours)
+    const calories = met * weight * (duration / 60);
+    
+    return Math.round(calories);
+  }
+
+  /**
+   * Log calories burned for a workout
+   * @param {Object} workout - Workout object
+   * @returns {number} Calories burned
+   */
+  logWorkout(workout) {
+    const { exercises, duration, date, userId } = workout;
+    let totalCalories = 0;
+
+    // Get user weight from profile or use default
+    const userWeight = this.getUserWeight(userId);
+
+    if (exercises && exercises.length > 0) {
+      // Calculate calories for each exercise
+      exercises.forEach(exercise => {
+        const exerciseDuration = exercise.duration || (duration / exercises.length);
+        const calories = this.calculateCalories(
+          exercise.category || 'general',
+          exerciseDuration,
+          userWeight
+        );
+        totalCalories += calories;
+      });
+    } else {
+      // If no exercises specified, use general calculation
+      totalCalories = this.calculateCalories('general', duration, userWeight);
+    }
+
+    // Store the entry
+    this.addEntry(date, totalCalories, workout);
+
+    return totalCalories;
+  }
+
+  /**
+   * Add a calorie entry for a specific date
+   * @param {Date|string} date - Date of the entry
+   * @param {number} calories - Calories burned
+   * @param {Object} workout - Associated workout data
+   */
+  addEntry(date, calories, workout = null) {
+    const dateKey = this.getDateKey(date);
+    
+    if (!this.data.dailyEntries[dateKey]) {
+      this.data.dailyEntries[dateKey] = {
+        date: dateKey,
+        totalCalories: 0,
+        workouts: []
+      };
+    }
+
+    this.data.dailyEntries[dateKey].totalCalories += calories;
+    
+    if (workout) {
+      this.data.dailyEntries[dateKey].workouts.push({
+        id: workout.id,
+        name: workout.name,
+        calories: calories,
+        timestamp: new Date().toISOString()
+      });
+    }
+
+    this.data.totalCalories += calories;
+    this.saveData();
+  }
+
+  /**
+   * Get calories burned for a specific date
+   * @param {Date|string} date - Date to query
+   * @returns {number} Calories burned on that date
+   */
+  getCaloriesForDate(date) {
+    const dateKey = this.getDateKey(date);
+    return this.data.dailyEntries[dateKey]?.totalCalories || 0;
+  }
+
+  /**
+   * Get calories burned for the current week
+   * @returns {number} Total calories this week
+   */
+  getWeeklyCalories() {
+    const today = new Date();
+    const weekStart = new Date(today);
+    weekStart.setDate(today.getDate() - today.getDay()); // Start of week (Sunday)
+    weekStart.setHours(0, 0, 0, 0);
+
+    let weeklyTotal = 0;
+    
+    for (let i = 0; i < 7; i++) {
+      const date = new Date(weekStart);
+      date.setDate(weekStart.getDate() + i);
+      weeklyTotal += this.getCaloriesForDate(date);
+    }
+
+    return weeklyTotal;
+  }
+
+  /**
+   * Get calories burned for the current month
+   * @returns {number} Total calories this month
+   */
+  getMonthlyCalories() {
+    const today = new Date();
+    const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+    const monthEnd = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+
+    let monthlyTotal = 0;
+    
+    for (let d = new Date(monthStart); d <= monthEnd; d.setDate(d.getDate() + 1)) {
+      monthlyTotal += this.getCaloriesForDate(d);
+    }
+
+    return monthlyTotal;
+  }
+
+  /**
+   * Get calorie data for a date range
+   * @param {Date} startDate - Start date
+   * @param {Date} endDate - End date
+   * @returns {Array} Array of daily calorie entries
+   */
+  getCaloriesForRange(startDate, endDate) {
+    const entries = [];
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+
+    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+      const dateKey = this.getDateKey(d);
+      entries.push({
+        date: dateKey,
+        calories: this.getCaloriesForDate(d),
+        workouts: this.data.dailyEntries[dateKey]?.workouts || []
+      });
+    }
+
+    return entries;
+  }
+
+  /**
+   * Get weekly calorie breakdown (last 7 days)
+   * @returns {Array} Array of daily totals
+   */
+  getWeeklyBreakdown() {
+    const breakdown = [];
+    const today = new Date();
+
+    for (let i = 6; i >= 0; i--) {
+      const date = new Date(today);
+      date.setDate(today.getDate() - i);
+      
+      breakdown.push({
+        date: this.getDateKey(date),
+        day: date.toLocaleDateString('en-US', { weekday: 'short' }),
+        calories: this.getCaloriesForDate(date)
+      });
+    }
+
+    return breakdown;
+  }
+
+  /**
+   * Set weekly calorie goal
+   * @param {number} goal - Target calories per week
+   */
+  setWeeklyGoal(goal) {
+    this.data.weeklyGoal = goal;
+    this.saveData();
+  }
+
+  /**
+   * Get weekly goal
+   * @returns {number} Weekly calorie goal
+   */
+  getWeeklyGoal() {
+    return this.data.weeklyGoal;
+  }
+
+  /**
+   * Calculate progress towards weekly goal
+   * @returns {Object} Progress data
+   */
+  getWeeklyProgress() {
+    const current = this.getWeeklyCalories();
+    const goal = this.data.weeklyGoal;
+    const percentage = goal > 0 ? Math.round((current / goal) * 100) : 0;
+
+    return {
+      current,
+      goal,
+      percentage,
+      remaining: Math.max(0, goal - current),
+      achieved: current >= goal
+    };
+  }
+
+  /**
+   * Get total calories burned all time
+   * @returns {number} Total calories
+   */
+  getTotalCalories() {
+    return this.data.totalCalories;
+  }
+
+  /**
+   * Get average daily calories
+   * @param {number} days - Number of days to average (default: 30)
+   * @returns {number} Average calories per day
+   */
+  getAverageDailyCalories(days = 30) {
+    const today = new Date();
+    let total = 0;
+    let daysWithData = 0;
+
+    for (let i = 0; i < days; i++) {
+      const date = new Date(today);
+      date.setDate(today.getDate() - i);
+      const calories = this.getCaloriesForDate(date);
+      
+      if (calories > 0) {
+        total += calories;
+        daysWithData++;
+      }
+    }
+
+    return daysWithData > 0 ? Math.round(total / daysWithData) : 0;
+  }
+
+  /**
+   * Get user weight from profile
+   * @param {string} userId - User ID
+   * @returns {number} User weight in kg
+   */
+  getUserWeight(userId) {
+    try {
+      const profileKey = `mrcoach_profile_${userId}`;
+      const profile = JSON.parse(localStorage.getItem(profileKey) || '{}');
+      return profile.weight || 70; // Default 70kg
+    } catch (error) {
+      return 70;
+    }
+  }
+
+  /**
+   * Convert date to storage key format (YYYY-MM-DD)
+   * @param {Date|string} date - Date to convert
+   * @returns {string} Date key
+   */
+  getDateKey(date) {
+    const d = new Date(date);
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  /**
+   * Clear all calorie data
+   */
+  clearAllData() {
+    this.data = {
+      dailyEntries: {},
+      totalCalories: 0,
+      weeklyGoal: 2000,
+      lastUpdated: new Date().toISOString()
+    };
+    this.saveData();
+  }
+
+  /**
+   * Export calorie data
+   * @returns {Object} All calorie data
+   */
+  exportData() {
+    return JSON.parse(JSON.stringify(this.data));
+  }
+
+  /**
+   * Import calorie data
+   * @param {Object} data - Data to import
+   */
+  importData(data) {
+    if (data && typeof data === 'object') {
+      this.data = {
+        dailyEntries: data.dailyEntries || {},
+        totalCalories: data.totalCalories || 0,
+        weeklyGoal: data.weeklyGoal || 2000,
+        lastUpdated: new Date().toISOString()
+      };
+      this.saveData();
+    }
+  }
+}
+
+// Export singleton instance
+const calorieTracker = new CalorieTracker();
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = calorieTracker;
+}

@@ -1,2 +1,452 @@
-{
-  "code": "/**\n * Charts Module\n * Handles all chart rendering and data visualization for workout and calorie statistics\n */\n\nconst Charts = {\n  // Chart instances storage\n  chartInstances: {},\n\n  /**\n   * Initialize all charts on the dashboard\n   */\n  init() {\n    this.renderWorkoutFrequencyChart();\n    this.renderCaloriesBurnedChart();\n    this.renderWeightProgressChart();\n    this.renderExerciseVolumeChart();\n  },\n\n  /**\n   * Destroy a chart instance if it exists\n   * @param {string} chartId - The chart identifier\n   */\n  destroyChart(chartId) {\n    if (this.chartInstances[chartId]) {\n      this.chartInstances[chartId].destroy();\n      delete this.chartInstances[chartId];\n    }\n  },\n\n  /**\n   * Get chart color based on theme\n   * @param {string} type - Color type (primary, success, warning, etc.)\n   * @returns {string} Color hex code\n   */\n  getChartColor(type) {\n    const colors = {\n      primary: '#2563eb',\n      primaryLight: '#60a5fa',\n      primaryDark: '#1e40af',\n      success: '#10b981',\n      warning: '#f59e0b',\n      danger: '#ef4444',\n      info: '#8b5cf6',\n      teal: '#14b8a6',\n      gold: '#fbbf24',\n      gray: '#6b7280',\n      lightGray: '#e5e7eb'\n    };\n    return colors[type] || colors.primary;\n  },\n\n  /**\n   * Render workout frequency chart (bar chart)\n   */\n  renderWorkoutFrequencyChart() {\n    const canvas = document.getElementById('workoutFrequencyChart');\n    if (!canvas) return;\n\n    this.destroyChart('workoutFrequency');\n\n    const ctx = canvas.getContext('2d');\n    const workoutData = Storage.getWorkoutFrequencyData();\n\n    this.chartInstances.workoutFrequency = new Chart(ctx, {\n      type: 'bar',\n      data: {\n        labels: workoutData.labels,\n        datasets: [{\n          label: 'Workouts',\n          data: workoutData.values,\n          backgroundColor: this.getChartColor('primary'),\n          borderColor: this.getChartColor('primaryDark'),\n          borderWidth: 1,\n          borderRadius: 4\n        }]\n      },\n      options: {\n        responsive: true,\n        maintainAspectRatio: false,\n        plugins: {\n          legend: {\n            display: false\n          },\n          title: {\n            display: true,\n            text: 'Weekly Workout Frequency',\n            font: {\n              size: 16,\n              weight: 'bold'\n            },\n            color: '#1f2937'\n          },\n          tooltip: {\n            backgroundColor: 'rgba(0, 0, 0, 0.8)',\n            padding: 12,\n            cornerRadius: 8,\n            titleFont: {\n              size: 14\n            },\n            bodyFont: {\n              size: 13\n            },\n            callbacks: {\n              label: function(context) {\n                return `Workouts: ${context.parsed.y}`;\n              }\n            }\n          }\n        },\n        scales: {\n          y: {\n            beginAtZero: true,\n            ticks: {\n              stepSize: 1,\n              color: '#6b7280'\n            },\n            grid: {\n              color: '#e5e7eb'\n            }\n          },\n          x: {\n            ticks: {\n              color: '#6b7280'\n            },\n            grid: {\n              display: false\n            }\n          }\n        }\n      }\n    });\n  },\n\n  /**\n   * Render calories burned chart (line chart)\n   */\n  renderCaloriesBurnedChart() {\n    const canvas = document.getElementById('caloriesBurnedChart');\n    if (!canvas) return;\n\n    this.destroyChart('caloriesBurned');\n\n    const ctx = canvas.getContext('2d');\n    const calorieData = Storage.getCaloriesBurnedData();\n\n    this.chartInstances.caloriesBurned = new Chart(ctx, {\n      type: 'line',\n      data: {\n        labels: calorieData.labels,\n        datasets: [{\n          label: 'Calories Burned',\n          data: calorieData.values,\n          borderColor: this.getChartColor('danger'),\n          backgroundColor: 'rgba(239, 68, 68, 0.1)',\n          borderWidth: 3,\n          fill: true,\n          tension: 0.4,\n          pointRadius: 4,\n          pointBackgroundColor: this.getChartColor('danger'),\n          pointBorderColor: '#fff',\n          pointBorderWidth: 2,\n          pointHoverRadius: 6\n        }]\n      },\n      options: {\n        responsive: true,\n        maintainAspectRatio: false,\n        plugins: {\n          legend: {\n            display: false\n          },\n          title: {\n            display: true,\n            text: 'Calories Burned Over Time',\n            font: {\n              size: 16,\n              weight: 'bold'\n            },\n            color: '#1f2937'\n          },\n          tooltip: {\n            backgroundColor: 'rgba(0, 0, 0, 0.8)',\n            padding: 12,\n            cornerRadius: 8,\n            titleFont: {\n              size: 14\n            },\n            bodyFont: {\n              size: 13\n            },\n            callbacks: {\n              label: function(context) {\n                return `Calories: ${context.parsed.y.toLocaleString()} kcal`;\n              }\n            }\n          }\n        },\n        scales: {\n          y: {\n            beginAtZero: true,\n            ticks: {\n              color: '#6b7280',\n              callback: function(value) {\n                return value.toLocaleString();\n              }\n            },\n            grid: {\n              color: '#e5e7eb'\n            }\n          },\n          x: {\n            ticks: {\n              color: '#6b7280'\n            },\n            grid: {\n              display: false\n            }\n          }\n        }\n      }\n    });\n  },\n\n  /**\n   * Render weight progress chart (line chart)\n   */\n  renderWeightProgressChart() {\n    const canvas = document.getElementById('weightProgressChart');\n    if (!canvas) return;\n\n    this.destroyChart('weightProgress');\n\n    const ctx = canvas.getContext('2d');\n    const weightData = Storage.getWeightProgressData();\n\n    this.chartInstances.weightProgress = new Chart(ctx, {\n      type: 'line',\n      data: {\n        labels: weightData.labels,\n        datasets: [{\n          label: 'Weight',\n          data: weightData.values,\n          borderColor: this.getChartColor('success'),\n          backgroundColor: 'rgba(16, 185, 129, 0.1)',\n          borderWidth: 3,\n          fill: true,\n          tension: 0.4,\n          pointRadius: 4,\n          pointBackgroundColor: this.getChartColor('success'),\n          pointBorderColor: '#fff',\n          pointBorderWidth: 2,\n          pointHoverRadius: 6\n        }]\n      },\n      options: {\n        responsive: true,\n        maintainAspectRatio: false,\n        plugins: {\n          legend: {\n            display: false\n          },\n          title: {\n            display: true,\n            text: 'Weight Progress',\n            font: {\n              size: 16,\n              weight: 'bold'\n            },\n            color: '#1f2937'\n          },\n          tooltip: {\n            backgroundColor: 'rgba(0, 0, 0, 0.8)',\n            padding: 12,\n            cornerRadius: 8,\n            titleFont: {\n              size: 14\n            },\n            bodyFont: {\n              size: 13\n            },\n            callbacks: {\n              label: function(context) {\n                return `Weight: ${context.parsed.y} kg`;\n              }\n            }\n          }\n        },\n        scales: {\n          y: {\n            beginAtZero: false,\n            ticks: {\n              color: '#6b7280',\n              callback: function(value) {\n                return value + ' kg';\n              }\n            },\n            grid: {\n              color: '#e5e7eb'\n            }\n          },\n          x: {\n            ticks: {\n              color: '#6b7280'\n            },\n            grid: {\n              display: false\n            }\n          }\n        }\n      }\n    });\n  },\n\n  /**\n   * Render exercise volume chart (mixed chart)\n   */\n  renderExerciseVolumeChart() {\n    const canvas = document.getElementById('exerciseVolumeChart');\n    if (!canvas) return;\n\n    this.destroyChart('exerciseVolume');\n\n    const ctx = canvas.getContext('2d');\n    const volumeData = Storage.getExerciseVolumeData();\n\n    this.chartInstances.exerciseVolume = new Chart(ctx, {\n      type: 'bar',\n      data: {\n        labels: volumeData.labels,\n        datasets: [{\n          label: 'Volume (kg)',\n          data: volumeData.values,\n          backgroundColor: this.getChartColor('info'),\n          borderColor: this.getChartColor('info'),\n          borderWidth: 1,\n          borderRadius: 4\n        }]\n      },\n      options: {\n        responsive: true,\n        maintainAspectRatio: false,\n        plugins: {\n          legend: {\n            display: false\n          },\n          title: {\n            display: true,\n            text: 'Exercise Volume Trends',\n            font: {\n              size: 16,\n              weight: 'bold'\n            },\n            color: '#1f2937'\n          },\n          tooltip: {\n            backgroundColor: 'rgba(0, 0, 0, 0.8)',\n            padding: 12,\n            cornerRadius: 8,\n            titleFont: {\n              size: 14\n            },\n            bodyFont: {\n              size: 13\n            },\n            callbacks: {\n              label: function(context) {\n                return `Volume: ${context.parsed.y.toLocaleString()} kg`;\n              }\n            }\n          }\n        },\n        scales: {\n          y: {\n            beginAtZero: true,\n            ticks: {\n              color: '#6b7280',\n              callback: function(value) {\n                return value.toLocaleString() + ' kg';\n              }\n            },\n            grid: {\n              color: '#e5e7eb'\n            }\n          },\n          x: {\n            ticks: {\n              color: '#6b7280'\n            },\n            grid: {\n              display: false\n            }\n          }\n        }\n      }\n    });\n  },\n\n  /**\n   * Render macro distribution chart (doughnut chart)\n   * @param {string} canvasId - Canvas element ID\n   * @param {Object} macros - Macro data {protein, carbs, fat}\n   */\n  renderMacroChart(canvasId, macros) {\n    const canvas = document.getElementById(canvasId);\n    if (!canvas) return;\n\n    this.destroyChart(canvasId);\n\n    const ctx = canvas.getContext('2d');\n\n    this.chartInstances[canvasId] = new Chart(ctx, {\n      type: 'doughnut',\n      data: {\n        labels: ['Protein', 'Carbs', 'Fat'],\n        datasets: [{\n          data: [macros.protein, macros.carbs, macros.fat],\n          backgroundColor: [\n            this.getChartColor('danger'),\n            this.getChartColor('warning'),\n            this.getChartColor('teal')\n          ],\n          borderWidth: 2,\n          borderColor: '#fff'\n        }]\n      },\n      options: {\n        responsive: true,\n        maintainAspectRatio: false,\n        plugins: {\n          legend: {\n            position: 'bottom',\n            labels: {\n              padding: 15,\n              color: '#1f2937',\n              font: {\n                size: 12\n              }\n            }\n          },\n          tooltip: {\n            backgroundColor: 'rgba(0, 0, 0, 0.8)',\n            padding: 12,\n            cornerRadius: 8,\n            callbacks: {\n              label: function(context) {\n                const label = context.label || '';\n                const value = context.parsed || 0;\n                return `${label}: ${value}g`;\n              }\n            }\n          }\n        }\n      }\n    });\n  },\n\n  /**\n   * Update chart data dynamically\n   * @param {string} chartId - Chart identifier\n   * @param {Object} newData - New data object {labels, values}\n   */\n  updateChartData(chartId, newData) {\n    const chart = this.chartInstances[chartId];\n    if (!chart) return;\n\n    chart.data.labels = newData.labels;\n    chart.data.datasets[0].data = newData.values;\n    chart.update();\n  },\n\n  /**\n   * Refresh all charts with latest data\n   */\n  refreshAllCharts() {\n    this.renderWorkoutFrequencyChart();\n    this.renderCaloriesBurnedChart();\n    this.renderWeightProgressChart();\n    this.renderExerciseVolumeChart();\n  },\n\n  /**\n   * Export chart as image\n   * @param {string} chartId - Chart identifier\n   * @returns {string} Base64 image data\n   */\n  exportChartAsImage(chartId) {\n    const chart = this.chartInstances[chartId];\n    if (!chart) return null;\n\n    return chart.toBase64Image();\n  }\n};\n\
+/**
+ * Chart rendering module for visualizing workout and calorie statistics
+ * Uses Chart.js library for creating interactive charts
+ */
+
+const ChartManager = {
+  charts: {},
+
+  /**
+   * Initialize a workout progress chart
+   * @param {string} canvasId - Canvas element ID
+   * @param {Object} data - Chart data
+   */
+  initWorkoutChart(canvasId, data) {
+    const ctx = document.getElementById(canvasId);
+    if (!ctx) return null;
+
+    // Destroy existing chart if it exists
+    if (this.charts[canvasId]) {
+      this.charts[canvasId].destroy();
+    }
+
+    this.charts[canvasId] = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: data.labels || [],
+        datasets: [{
+          label: 'Workouts Completed',
+          data: data.values || [],
+          borderColor: '#2563eb',
+          backgroundColor: 'rgba(37, 99, 235, 0.1)',
+          borderWidth: 2,
+          tension: 0.4,
+          fill: true,
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          pointBackgroundColor: '#2563eb',
+          pointBorderColor: '#ffffff',
+          pointBorderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: true,
+            position: 'top',
+            labels: {
+              color: '#0f172a',
+              font: {
+                size: 12,
+                weight: '500'
+              },
+              padding: 15,
+              usePointStyle: true
+            }
+          },
+          tooltip: {
+            backgroundColor: '#1e293b',
+            titleColor: '#ffffff',
+            bodyColor: '#e2e8f0',
+            borderColor: '#334155',
+            borderWidth: 1,
+            padding: 12,
+            displayColors: true,
+            callbacks: {
+              label: function(context) {
+                return context.dataset.label + ': ' + context.parsed.y + ' workouts';
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              color: '#64748b',
+              font: {
+                size: 11
+              },
+              stepSize: 1
+            },
+            grid: {
+              color: '#e2e8f0',
+              drawBorder: false
+            }
+          },
+          x: {
+            ticks: {
+              color: '#64748b',
+              font: {
+                size: 11
+              }
+            },
+            grid: {
+              display: false,
+              drawBorder: false
+            }
+          }
+        }
+      }
+    });
+
+    return this.charts[canvasId];
+  },
+
+  /**
+   * Initialize a calories burned chart
+   * @param {string} canvasId - Canvas element ID
+   * @param {Object} data - Chart data
+   */
+  initCaloriesChart(canvasId, data) {
+    const ctx = document.getElementById(canvasId);
+    if (!ctx) return null;
+
+    // Destroy existing chart if it exists
+    if (this.charts[canvasId]) {
+      this.charts[canvasId].destroy();
+    }
+
+    this.charts[canvasId] = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: data.labels || [],
+        datasets: [{
+          label: 'Calories Burned',
+          data: data.values || [],
+          backgroundColor: 'rgba(16, 185, 129, 0.8)',
+          borderColor: '#10b981',
+          borderWidth: 2,
+          borderRadius: 6,
+          borderSkipped: false
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: true,
+            position: 'top',
+            labels: {
+              color: '#0f172a',
+              font: {
+                size: 12,
+                weight: '500'
+              },
+              padding: 15,
+              usePointStyle: true
+            }
+          },
+          tooltip: {
+            backgroundColor: '#1e293b',
+            titleColor: '#ffffff',
+            bodyColor: '#e2e8f0',
+            borderColor: '#334155',
+            borderWidth: 1,
+            padding: 12,
+            displayColors: true,
+            callbacks: {
+              label: function(context) {
+                return context.dataset.label + ': ' + context.parsed.y + ' kcal';
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              color: '#64748b',
+              font: {
+                size: 11
+              },
+              callback: function(value) {
+                return value + ' kcal';
+              }
+            },
+            grid: {
+              color: '#e2e8f0',
+              drawBorder: false
+            }
+          },
+          x: {
+            ticks: {
+              color: '#64748b',
+              font: {
+                size: 11
+              }
+            },
+            grid: {
+              display: false,
+              drawBorder: false
+            }
+          }
+        }
+      }
+    });
+
+    return this.charts[canvasId];
+  },
+
+  /**
+   * Initialize a workout distribution chart (by category)
+   * @param {string} canvasId - Canvas element ID
+   * @param {Object} data - Chart data
+   */
+  initDistributionChart(canvasId, data) {
+    const ctx = document.getElementById(canvasId);
+    if (!ctx) return null;
+
+    // Destroy existing chart if it exists
+    if (this.charts[canvasId]) {
+      this.charts[canvasId].destroy();
+    }
+
+    this.charts[canvasId] = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: data.labels || [],
+        datasets: [{
+          data: data.values || [],
+          backgroundColor: [
+            '#2563eb',
+            '#10b981',
+            '#f59e0b',
+            '#8b5cf6',
+            '#ef4444',
+            '#06b6d4'
+          ],
+          borderColor: '#ffffff',
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: true,
+            position: 'right',
+            labels: {
+              color: '#0f172a',
+              font: {
+                size: 12,
+                weight: '500'
+              },
+              padding: 12,
+              usePointStyle: true,
+              generateLabels: function(chart) {
+                const data = chart.data;
+                if (data.labels.length && data.datasets.length) {
+                  return data.labels.map((label, i) => {
+                    const value = data.datasets[0].data[i];
+                    const total = data.datasets[0].data.reduce((a, b) => a + b, 0);
+                    const percentage = ((value / total) * 100).toFixed(1);
+                    return {
+                      text: `${label} (${percentage}%)`,
+                      fillStyle: data.datasets[0].backgroundColor[i],
+                      hidden: false,
+                      index: i
+                    };
+                  });
+                }
+                return [];
+              }
+            }
+          },
+          tooltip: {
+            backgroundColor: '#1e293b',
+            titleColor: '#ffffff',
+            bodyColor: '#e2e8f0',
+            borderColor: '#334155',
+            borderWidth: 1,
+            padding: 12,
+            displayColors: true,
+            callbacks: {
+              label: function(context) {
+                const label = context.label || '';
+                const value = context.parsed;
+                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                const percentage = ((value / total) * 100).toFixed(1);
+                return `${label}: ${value} workouts (${percentage}%)`;
+              }
+            }
+          }
+        }
+      }
+    });
+
+    return this.charts[canvasId];
+  },
+
+  /**
+   * Initialize a progress tracking chart (weight, measurements, etc.)
+   * @param {string} canvasId - Canvas element ID
+   * @param {Object} data - Chart data with multiple datasets
+   */
+  initProgressChart(canvasId, data) {
+    const ctx = document.getElementById(canvasId);
+    if (!ctx) return null;
+
+    // Destroy existing chart if it exists
+    if (this.charts[canvasId]) {
+      this.charts[canvasId].destroy();
+    }
+
+    const datasets = data.datasets.map((dataset, index) => {
+      const colors = ['#2563eb', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444'];
+      return {
+        label: dataset.label,
+        data: dataset.values,
+        borderColor: colors[index % colors.length],
+        backgroundColor: colors[index % colors.length] + '20',
+        borderWidth: 2,
+        tension: 0.4,
+        fill: false,
+        pointRadius: 4,
+        pointHoverRadius: 6,
+        pointBackgroundColor: colors[index % colors.length],
+        pointBorderColor: '#ffffff',
+        pointBorderWidth: 2
+      };
+    });
+
+    this.charts[canvasId] = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: data.labels || [],
+        datasets: datasets
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: true,
+            position: 'top',
+            labels: {
+              color: '#0f172a',
+              font: {
+                size: 12,
+                weight: '500'
+              },
+              padding: 15,
+              usePointStyle: true
+            }
+          },
+          tooltip: {
+            backgroundColor: '#1e293b',
+            titleColor: '#ffffff',
+            bodyColor: '#e2e8f0',
+            borderColor: '#334155',
+            borderWidth: 1,
+            padding: 12,
+            displayColors: true,
+            mode: 'index',
+            intersect: false
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: false,
+            ticks: {
+              color: '#64748b',
+              font: {
+                size: 11
+              }
+            },
+            grid: {
+              color: '#e2e8f0',
+              drawBorder: false
+            }
+          },
+          x: {
+            ticks: {
+              color: '#64748b',
+              font: {
+                size: 11
+              }
+            },
+            grid: {
+              display: false,
+              drawBorder: false
+            }
+          }
+        }
+      }
+    });
+
+    return this.charts[canvasId];
+  },
+
+  /**
+   * Update chart data
+   * @param {string} canvasId - Canvas element ID
+   * @param {Object} newData - New chart data
+   */
+  updateChart(canvasId, newData) {
+    const chart = this.charts[canvasId];
+    if (!chart) return;
+
+    chart.data.labels = newData.labels || chart.data.labels;
+    
+    if (newData.values) {
+      chart.data.datasets[0].data = newData.values;
+    } else if (newData.datasets) {
+      newData.datasets.forEach((dataset, index) => {
+        if (chart.data.datasets[index]) {
+          chart.data.datasets[index].data = dataset.values;
+        }
+      });
+    }
+
+    chart.update();
+  },
+
+  /**
+   * Destroy a chart instance
+   * @param {string} canvasId - Canvas element ID
+   */
+  destroyChart(canvasId) {
+    if (this.charts[canvasId]) {
+      this.charts[canvasId].destroy();
+      delete this.charts[canvasId];
+    }
+  },
+
+  /**
+   * Destroy all chart instances
+   */
+  destroyAllCharts() {
+    Object.keys(this.charts).forEach(canvasId => {
+      this.destroyChart(canvasId);
+    });
+  },
+
+  /**
+   * Get chart instance
+   * @param {string} canvasId - Canvas element ID
+   * @returns {Chart|null}
+   */
+  getChart(canvasId) {
+    return this.charts[canvasId] || null;
+  }
+};
+
+// Export for use in other modules
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = ChartManager;
+}

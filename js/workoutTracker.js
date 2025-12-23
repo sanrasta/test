@@ -1,2 +1,311 @@
-{
-  "code": "/**\n * Workout Tracker Module\n * Manages workout data, exercise logging, and workout history\n */\n\nclass WorkoutTracker {\n  constructor() {\n    this.currentWorkout = null;\n    this.workoutHistory = [];\n    this.exerciseLibrary = [];\n    this.workoutTemplates = [];\n    this.activeTimer = null;\n    this.restTimerInterval = null;\n    this.loadData();\n    this.initializeExerciseLibrary();\n  }\n\n  /**\n   * Load workout data from localStorage\n   */\n  loadData() {\n    try {\n      const savedHistory = localStorage.getItem('workoutHistory');\n      const savedTemplates = localStorage.getItem('workoutTemplates');\n      \n      this.workoutHistory = savedHistory ? JSON.parse(savedHistory) : [];\n      this.workoutTemplates = savedTemplates ? JSON.parse(savedTemplates) : this.getDefaultTemplates();\n    } catch (error) {\n      console.error('Error loading workout data:', error);\n      this.workoutHistory = [];\n      this.workoutTemplates = this.getDefaultTemplates();\n    }\n  }\n\n  /**\n   * Save workout data to localStorage\n   */\n  saveData() {\n    try {\n      localStorage.setItem('workoutHistory', JSON.stringify(this.workoutHistory));\n      localStorage.setItem('workoutTemplates', JSON.stringify(this.workoutTemplates));\n    } catch (error) {\n      console.error('Error saving workout data:', error);\n    }\n  }\n\n  /**\n   * Initialize exercise library with common exercises\n   */\n  initializeExerciseLibrary() {\n    this.exerciseLibrary = [\n      // Chest\n      { id: 'bench-press', name: 'Bench Press', category: 'Chest', equipment: 'Barbell', muscleGroup: 'Chest' },\n      { id: 'incline-bench', name: 'Incline Bench Press', category: 'Chest', equipment: 'Barbell', muscleGroup: 'Chest' },\n      { id: 'dumbbell-press', name: 'Dumbbell Press', category: 'Chest', equipment: 'Dumbbell', muscleGroup: 'Chest' },\n      { id: 'push-ups', name: 'Push-ups', category: 'Chest', equipment: 'Bodyweight', muscleGroup: 'Chest' },\n      { id: 'chest-fly', name: 'Chest Fly', category: 'Chest', equipment: 'Dumbbell', muscleGroup: 'Chest' },\n      \n      // Back\n      { id: 'deadlift', name: 'Deadlift', category: 'Back', equipment: 'Barbell', muscleGroup: 'Back' },\n      { id: 'pull-ups', name: 'Pull-ups', category: 'Back', equipment: 'Bodyweight', muscleGroup: 'Back' },\n      { id: 'bent-over-row', name: 'Bent Over Row', category: 'Back', equipment: 'Barbell', muscleGroup: 'Back' },\n      { id: 'lat-pulldown', name: 'Lat Pulldown', category: 'Back', equipment: 'Cable', muscleGroup: 'Back' },\n      { id: 'dumbbell-row', name: 'Dumbbell Row', category: 'Back', equipment: 'Dumbbell', muscleGroup: 'Back' },\n      \n      // Legs\n      { id: 'squat', name: 'Squat', category: 'Legs', equipment: 'Barbell', muscleGroup: 'Legs' },\n      { id: 'leg-press', name: 'Leg Press', category: 'Legs', equipment: 'Machine', muscleGroup: 'Legs' },\n      { id: 'lunges', name: 'Lunges', category: 'Legs', equipment: 'Dumbbell', muscleGroup: 'Legs' },\n      { id: 'leg-curl', name: 'Leg Curl', category: 'Legs', equipment: 'Machine', muscleGroup: 'Legs' },\n      { id: 'calf-raise', name: 'Calf Raise', category: 'Legs', equipment: 'Machine', muscleGroup: 'Legs' },\n      \n      // Shoulders\n      { id: 'overhead-press', name: 'Overhead Press', category: 'Shoulders', equipment: 'Barbell', muscleGroup: 'Shoulders' },\n      { id: 'lateral-raise', name: 'Lateral Raise', category: 'Shoulders', equipment: 'Dumbbell', muscleGroup: 'Shoulders' },\n      { id: 'front-raise', name: 'Front Raise', category: 'Shoulders', equipment: 'Dumbbell', muscleGroup: 'Shoulders' },\n      { id: 'rear-delt-fly', name: 'Rear Delt Fly', category: 'Shoulders', equipment: 'Dumbbell', muscleGroup: 'Shoulders' },\n      \n      // Arms\n      { id: 'bicep-curl', name: 'Bicep Curl', category: 'Arms', equipment: 'Dumbbell', muscleGroup: 'Biceps' },\n      { id: 'hammer-curl', name: 'Hammer Curl', category: 'Arms', equipment: 'Dumbbell', muscleGroup: 'Biceps' },\n      { id: 'tricep-dip', name: 'Tricep Dip', category: 'Arms', equipment: 'Bodyweight', muscleGroup: 'Triceps' },\n      { id: 'tricep-extension', name: 'Tricep Extension', category: 'Arms', equipment: 'Dumbbell', muscleGroup: 'Triceps' },\n      { id: 'skull-crusher', name: 'Skull Crusher', category: 'Arms', equipment: 'Barbell', muscleGroup: 'Triceps' },\n      \n      // Core\n      { id: 'plank', name: 'Plank', category: 'Core', equipment: 'Bodyweight', muscleGroup: 'Core' },\n      { id: 'crunches', name: 'Crunches', category: 'Core', equipment: 'Bodyweight', muscleGroup: 'Core' },\n      { id: 'russian-twist', name: 'Russian Twist', category: 'Core', equipment: 'Bodyweight', muscleGroup: 'Core' },\n      { id: 'leg-raise', name: 'Leg Raise', category: 'Core', equipment: 'Bodyweight', muscleGroup: 'Core' }\n    ];\n  }\n\n  /**\n   * Get default workout templates\n   */\n  getDefaultTemplates() {\n    return [\n      {\n        id: 'push-day',\n        name: 'Push Day',\n        description: 'Chest, Shoulders, and Triceps',\n        exercises: [\n          { exerciseId: 'bench-press', sets: 4, reps: 8, restTime: 120 },\n          { exerciseId: 'incline-bench', sets: 3, reps: 10, restTime: 90 },\n          { exerciseId: 'overhead-press', sets: 3, reps: 10, restTime: 90 },\n          { exerciseId: 'lateral-raise', sets: 3, reps: 12, restTime: 60 },\n          { exerciseId: 'tricep-extension', sets: 3, reps: 12, restTime: 60 }\n        ]\n      },\n      {\n        id: 'pull-day',\n        name: 'Pull Day',\n        description: 'Back and Biceps',\n        exercises: [\n          { exerciseId: 'deadlift', sets: 4, reps: 6, restTime: 180 },\n          { exerciseId: 'pull-ups', sets: 3, reps: 10, restTime: 90 },\n          { exerciseId: 'bent-over-row', sets: 3, reps: 10, restTime: 90 },\n          { exerciseId: 'dumbbell-row', sets: 3, reps: 12, restTime: 60 },\n          { exerciseId: 'bicep-curl', sets: 3, reps: 12, restTime: 60 }\n        ]\n      },\n      {\n        id: 'leg-day',\n        name: 'Leg Day',\n        description: 'Legs and Core',\n        exercises: [\n          { exerciseId: 'squat', sets: 4, reps: 8, restTime: 180 },\n          { exerciseId: 'leg-press', sets: 3, reps: 12, restTime: 90 },\n          { exerciseId: 'lunges', sets: 3, reps: 10, restTime: 60 },\n          { exerciseId: 'leg-curl', sets: 3, reps: 12, restTime: 60 },\n          { exerciseId: 'calf-raise', sets: 4, reps: 15, restTime: 45 }\n        ]\n      },\n      {\n        id: 'full-body',\n        name: 'Full Body Workout',\n        description: 'Complete body workout',\n        exercises: [\n          { exerciseId: 'squat', sets: 3, reps: 10, restTime: 120 },\n          { exerciseId: 'bench-press', sets: 3, reps: 10, restTime: 120 },\n          { exerciseId: 'bent-over-row', sets: 3, reps: 10, restTime: 90 },\n          { exerciseId: 'overhead-press', sets: 3, reps: 10, restTime: 90 },\n          { exerciseId: 'plank', sets: 3, reps: 60, restTime: 60 }\n        ]\n      }\n    ];\n  }\n\n  /**\n   * Start a new workout\n   */\n  startWorkout(name, templateId = null) {\n    const workout = {\n      id: this.generateId(),\n      name: name,\n      date: new Date().toISOString(),\n      startTime: Date.now(),\n      endTime: null,\n      exercises: [],\n      duration: 0,\n      totalVolume: 0,\n      caloriesBurned: 0,\n      notes: '',\n      completed: false\n    };\n\n    if (templateId) {\n      const template = this.workoutTemplates.find(t => t.id === templateId);\n      if (template) {\n        workout.exercises = template.exercises.map(ex => ({\n          exerciseId: ex.exerciseId,\n          exerciseName: this.getExerciseName(ex.exerciseId),\n          sets: Array(ex.sets).fill(null).map(() => ({\n            reps: ex.reps,\n            weight: 0,\n            unit: 'lbs',\n            completed: false,\n            rpe: null\n          })),\n          restTime: ex.restTime,\n          notes: ''\n        }));\n      }\n    }\n\n    this.currentWorkout = workout;\n    return workout;\n  }\n\n  /**\n   * Add exercise to current workout\n   */\n  addExercise(exerciseId, sets = 3, reps = 10, restTime = 60) {\n    if (!this.currentWorkout) {\n      throw new Error('No active workout');\n    }\n\n    const exercise = {\n      exerciseId: exerciseId,\n      exerciseName: this.getExerciseName(exerciseId),\n      sets: Array(sets).fill(null).map(() => ({\n        reps: reps,\n        weight: 0,\n        unit: 'lbs',\n        completed: false,\n        rpe: null\n      })),\n      restTime: restTime,\n      notes: ''\n    };\n\n    this.currentWorkout.exercises.push(exercise);\n    return exercise;\n  }\n\n  /**\n   * Update a set in the current workout\n   */\n  updateSet(exerciseIndex, setIndex, data) {\n    if (!this.currentWorkout) {\n      throw new Error('No active workout');\n    }\n\n    const exercise = this.currentWorkout.exercises[exerciseIndex];\n    if (!exercise) {\n      throw new Error('Exercise not found');\n    }\n\n    const set = exercise.sets[setIndex];\n    if (!set) {\n      throw new Error('Set not found');\n    }\n\n    Object.assign(set, data);\n    this.calculateWorkoutStats();\n    return set;\n  }\n\n  /**\n   * Mark a set as completed\n   */\n  completeSet(exerciseIndex, setIndex) {\n    return this.updateSet(exerciseIndex, setIndex, { completed: true });\n  }\n\n  /**\n   * Add a set to an exercise\n   */\n  addSet(exerciseIndex) {\n    if (!this.currentWorkout) {\n      throw new Error('No active workout');\n    }\n\n    const exercise = this.currentWorkout.exercises[exerciseIndex];\n    if (!exercise) {\n      throw new Error('Exercise not found');\n    }\n\n    const lastSet = exercise.sets[exercise.sets.length - 1];\n    const newSet = {\n      reps: lastSet ? lastSet.reps : 10,\n      weight: lastSet ? lastSet.weight : 0,\n      unit: lastSet ? lastSet.unit : 'lbs',\n      completed: false,\n      rpe: null\n    };\n\n    exercise.sets.push(newSet);\n    return newSet;\n  }\n\n  /**\n   * Remove a set from an exercise\n   */\n  removeSet(exerciseIndex, setIndex) {\n    if (!this.currentWorkout) {\n      throw new Error('No active workout');\n    }\n\n    const exercise = this.currentWorkout.exercises[exerciseIndex];\n    if (!exercise || exercise.sets.length <= 1) {\n      throw new Error('Cannot remove set');\n    }\n\n    exercise.sets.splice(setIndex, 1);\n    this.calculateWorkoutStats();\n  }\n\n  /**\n   * Remove an exercise from current workout\n   */\n  removeExercise(exerciseIndex) {\n    if (!this.currentWorkout) {\n      throw new Error('No active workout');\n    }\n\n    this.currentWorkout.exercises.splice(exerciseIndex, 1);\n    this.calculateWorkoutStats();\n  }\n\n  /**\n   * Calculate workout statistics\n
+/**
+ * Workout Tracker Module
+ * Handles CRUD operations for workout completion data
+ */
+
+class WorkoutTracker {
+  constructor() {
+    this.storageKey = 'mrcoach_workouts';
+    this.workouts = this.loadWorkouts();
+  }
+
+  /**
+   * Load workouts from localStorage
+   * @returns {Array} Array of workout objects
+   */
+  loadWorkouts() {
+    try {
+      const data = localStorage.getItem(this.storageKey);
+      return data ? JSON.parse(data) : [];
+    } catch (error) {
+      console.error('Error loading workouts:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Save workouts to localStorage
+   */
+  saveWorkouts() {
+    try {
+      localStorage.setItem(this.storageKey, JSON.stringify(this.workouts));
+    } catch (error) {
+      console.error('Error saving workouts:', error);
+    }
+  }
+
+  /**
+   * Generate a unique ID
+   * @returns {string} Unique identifier
+   */
+  generateId() {
+    return `workout_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+  }
+
+  /**
+   * Create a new workout
+   * @param {Object} workoutData - Workout data
+   * @returns {Object} Created workout object
+   */
+  createWorkout(workoutData) {
+    const workout = {
+      id: this.generateId(),
+      userId: workoutData.userId || 'default_user',
+      name: workoutData.name || 'Untitled Workout',
+      date: workoutData.date || new Date().toISOString(),
+      duration: workoutData.duration || 0,
+      exercises: workoutData.exercises || [],
+      notes: workoutData.notes || '',
+      caloriesBurned: workoutData.caloriesBurned || 0,
+      completed: workoutData.completed !== undefined ? workoutData.completed : true,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+
+    this.workouts.push(workout);
+    this.saveWorkouts();
+    return workout;
+  }
+
+  /**
+   * Get all workouts
+   * @param {Object} filters - Optional filters
+   * @returns {Array} Array of workouts
+   */
+  getAllWorkouts(filters = {}) {
+    let filteredWorkouts = [...this.workouts];
+
+    if (filters.userId) {
+      filteredWorkouts = filteredWorkouts.filter(w => w.userId === filters.userId);
+    }
+
+    if (filters.completed !== undefined) {
+      filteredWorkouts = filteredWorkouts.filter(w => w.completed === filters.completed);
+    }
+
+    if (filters.startDate) {
+      filteredWorkouts = filteredWorkouts.filter(w => new Date(w.date) >= new Date(filters.startDate));
+    }
+
+    if (filters.endDate) {
+      filteredWorkouts = filteredWorkouts.filter(w => new Date(w.date) <= new Date(filters.endDate));
+    }
+
+    if (filters.name) {
+      filteredWorkouts = filteredWorkouts.filter(w => 
+        w.name.toLowerCase().includes(filters.name.toLowerCase())
+      );
+    }
+
+    return filteredWorkouts.sort((a, b) => new Date(b.date) - new Date(a.date));
+  }
+
+  /**
+   * Get a workout by ID
+   * @param {string} id - Workout ID
+   * @returns {Object|null} Workout object or null
+   */
+  getWorkoutById(id) {
+    return this.workouts.find(w => w.id === id) || null;
+  }
+
+  /**
+   * Update a workout
+   * @param {string} id - Workout ID
+   * @param {Object} updates - Updated fields
+   * @returns {Object|null} Updated workout or null
+   */
+  updateWorkout(id, updates) {
+    const index = this.workouts.findIndex(w => w.id === id);
+    
+    if (index === -1) {
+      console.error('Workout not found:', id);
+      return null;
+    }
+
+    this.workouts[index] = {
+      ...this.workouts[index],
+      ...updates,
+      id: this.workouts[index].id,
+      createdAt: this.workouts[index].createdAt,
+      updatedAt: new Date().toISOString()
+    };
+
+    this.saveWorkouts();
+    return this.workouts[index];
+  }
+
+  /**
+   * Delete a workout
+   * @param {string} id - Workout ID
+   * @returns {boolean} Success status
+   */
+  deleteWorkout(id) {
+    const index = this.workouts.findIndex(w => w.id === id);
+    
+    if (index === -1) {
+      console.error('Workout not found:', id);
+      return false;
+    }
+
+    this.workouts.splice(index, 1);
+    this.saveWorkouts();
+    return true;
+  }
+
+  /**
+   * Get workout statistics
+   * @param {string} userId - User ID
+   * @param {Object} options - Options for date range
+   * @returns {Object} Statistics object
+   */
+  getWorkoutStats(userId = 'default_user', options = {}) {
+    const userWorkouts = this.getAllWorkouts({ userId, completed: true });
+    
+    let filteredWorkouts = userWorkouts;
+    
+    if (options.startDate) {
+      filteredWorkouts = filteredWorkouts.filter(w => 
+        new Date(w.date) >= new Date(options.startDate)
+      );
+    }
+    
+    if (options.endDate) {
+      filteredWorkouts = filteredWorkouts.filter(w => 
+        new Date(w.date) <= new Date(options.endDate)
+      );
+    }
+
+    const totalWorkouts = filteredWorkouts.length;
+    const totalDuration = filteredWorkouts.reduce((sum, w) => sum + (w.duration || 0), 0);
+    const totalCalories = filteredWorkouts.reduce((sum, w) => sum + (w.caloriesBurned || 0), 0);
+    const totalExercises = filteredWorkouts.reduce((sum, w) => sum + (w.exercises?.length || 0), 0);
+
+    return {
+      totalWorkouts,
+      totalDuration,
+      totalCalories,
+      totalExercises,
+      averageDuration: totalWorkouts > 0 ? Math.round(totalDuration / totalWorkouts) : 0,
+      averageCalories: totalWorkouts > 0 ? Math.round(totalCalories / totalWorkouts) : 0
+    };
+  }
+
+  /**
+   * Get current workout streak
+   * @param {string} userId - User ID
+   * @returns {number} Streak count in days
+   */
+  getWorkoutStreak(userId = 'default_user') {
+    const userWorkouts = this.getAllWorkouts({ userId, completed: true });
+    
+    if (userWorkouts.length === 0) return 0;
+
+    const workoutDates = userWorkouts
+      .map(w => new Date(w.date).toDateString())
+      .filter((date, index, self) => self.indexOf(date) === index)
+      .sort((a, b) => new Date(b) - new Date(a));
+
+    let streak = 0;
+    const today = new Date().toDateString();
+    const yesterday = new Date(Date.now() - 86400000).toDateString();
+
+    let checkDate = workoutDates[0] === today ? today : yesterday;
+    
+    if (workoutDates[0] !== today && workoutDates[0] !== yesterday) {
+      return 0;
+    }
+
+    for (const dateStr of workoutDates) {
+      if (dateStr === checkDate) {
+        streak++;
+        const prevDate = new Date(checkDate);
+        prevDate.setDate(prevDate.getDate() - 1);
+        checkDate = prevDate.toDateString();
+      } else {
+        break;
+      }
+    }
+
+    return streak;
+  }
+
+  /**
+   * Get workouts by date range
+   * @param {string} startDate - Start date ISO string
+   * @param {string} endDate - End date ISO string
+   * @param {string} userId - User ID
+   * @returns {Array} Workouts in date range
+   */
+  getWorkoutsByDateRange(startDate, endDate, userId = 'default_user') {
+    return this.getAllWorkouts({
+      userId,
+      startDate,
+      endDate
+    });
+  }
+
+  /**
+   * Get recent workouts
+   * @param {number} limit - Number of workouts to return
+   * @param {string} userId - User ID
+   * @returns {Array} Recent workouts
+   */
+  getRecentWorkouts(limit = 5, userId = 'default_user') {
+    return this.getAllWorkouts({ userId }).slice(0, limit);
+  }
+
+  /**
+   * Clear all workouts (use with caution)
+   * @returns {boolean} Success status
+   */
+  clearAllWorkouts() {
+    this.workouts = [];
+    this.saveWorkouts();
+    return true;
+  }
+
+  /**
+   * Export workouts as JSON
+   * @param {string} userId - User ID
+   * @returns {string} JSON string of workouts
+   */
+  exportWorkouts(userId = 'default_user') {
+    const userWorkouts = this.getAllWorkouts({ userId });
+    return JSON.stringify(userWorkouts, null, 2);
+  }
+
+  /**
+   * Import workouts from JSON
+   * @param {string} jsonData - JSON string of workouts
+   * @returns {boolean} Success status
+   */
+  importWorkouts(jsonData) {
+    try {
+      const importedWorkouts = JSON.parse(jsonData);
+      
+      if (!Array.isArray(importedWorkouts)) {
+        throw new Error('Invalid data format');
+      }
+
+      importedWorkouts.forEach(workout => {
+        if (!this.getWorkoutById(workout.id)) {
+          this.workouts.push(workout);
+        }
+      });
+
+      this.saveWorkouts();
+      return true;
+    } catch (error) {
+      console.error('Error importing workouts:', error);
+      return false;
+    }
+  }
+}
+
+// Create and export singleton instance
+const workoutTracker = new WorkoutTracker();
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = workoutTracker;
+}
